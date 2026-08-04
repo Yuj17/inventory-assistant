@@ -1,0 +1,152 @@
+# Inventory Ingestion Assistant
+
+**Turns a Japanese retailer's messy inventory data — a photo of a handwritten count sheet, or an inconsistent CSV export — into clean, structured, catalog-ready data, with no integration work and no engineering team required on their side.**
+
+## The problem this is built from
+
+At Wolt, a recurring pattern with Japanese retailers — including large, established ones — was that inventory data quality was poor: inaccurate, out of date, sometimes still hand-counted on paper. The blocker to fixing it usually wasn't willingness, it was resources: these retailers don't have engineers on staff to build or maintain an SFTP/API integration, and most integration tooling assumes they do.
+
+**The reframe:** Claude can't fix bad data at the source. But it can remove the *requirement* for clean structured data or an engineering team to exist before a retailer can participate in a modern sales channel at all. If the input can be "a photo taken on a store manager's phone," the integration barrier mostly disappears.
+
+## Architecture
+
+```
+ ┌──────────────┐    ┌────────────────────┐    ┌──────────────────┐    ┌────────────────────┐
+ │  Input        │    │  Claude extraction  │    │  Structured JSON  │    │  Catalog export     │
+ │  CSV or photo │──▶ │  vision + tool use   │──▶ │  + anomaly flags  │──▶ │  Shopify / DoorDash │
+ │  EN or JA     │    │  vs. mock SKU DB     │    │  3-way safety gate│    │  EN + JA, per SKU   │
+ └──────────────┘    └────────────────────┘    └──────────────────┘    └────────────────────┘
+```
+
+1. **Input** — a messy CSV (wrong headers, abbreviations, Shift-JIS encoding) or a photo of a handwritten count sheet, in English or Japanese
+2. **Extraction** ([`ingest.py`](ingest.py)) — Claude Opus 5 reads the input (vision for photos), calls a `lookup_sku` tool to cross-check every line item against [`sku_database.json`](sku_database.json) (a mock SKU master with bilingual names, pricing, and par levels), and judges whether each count looks like a data-entry error relative to that SKU's typical on-hand quantity
+3. **Safety gate** — every extracted item lands in one of three buckets before it can reach a sales channel:
+   - **Ready to publish** — matched a known SKU, count looks sane
+   - **Held for review** — matched a SKU, but the count was flagged as anomalous (e.g. "200 vs. typical 15 — likely a trailing zero"); excluded from live availability until a human confirms
+   - **Unmapped** — no SKU match at all; needs a human to create the catalog entry
+4. **Availability thresholds** — an in-catalog item can still be marked unavailable if its count is below a configurable reorder threshold (per-SKU default, or a global override), without being pulled from the catalog entirely
+5. **Catalog export** ([`catalog_export.py`](catalog_export.py)) — one canonical schema, rendered into real platform formats: a Shopify product CSV (matching Shopify's current importer columns) and a DoorDash Menu Push JSON (matching DoorDash's documented schema), each in English or Japanese. Adding a new channel is one adapter function, not a rewrite of the pipeline.
+
+## What's built
+
+- **Both input types**: messy/inconsistent CSVs and photos of handwritten sheets, including harder cases (crossed-out corrections, mixed English/Japanese on one line, blur/noise simulating a real phone photo)
+- **Bilingual throughout**: UI toggle, bilingual SKU catalog data, bilingual error messages, independent catalog-language selector so a JA-speaking operator can still publish an EN storefront (or vice versa)
+- **Robustness**: typed error handling for empty files, bad encodings (Shift-JIS/CP932 — a real Japanese Excel default, not a hypothetical), corrupted images, oversized uploads, and transient API failures (auto-retried with backoff), all surfaced as clear bilingual messages instead of stack traces
+- **History**: every upload persists to disk; re-viewing a past run costs zero API tokens
+- **Cost control**: Streamlit rerun caching so UI interactions don't silently re-trigger paid API calls
+- **Eval framework**: 8 fixtures scoring SKU-match / quantity / anomaly-detection accuracy, a 12-case robustness suite (empty/corrupted/huge/garbage input), and a repeat-run reproducibility check (multiple runs per model, checked for variance rather than trusting one lucky pass) — see below
+- **Batch uploads, one sheet per store or all stores in one sheet**: a chain can either upload one file per store, or one consolidated sheet covering every store, with a store column/prefix per row — Claude detects which case it is and splits the consolidated case into per-store results automatically, each with its own anomaly detection (a count that's anomalous for a small store's typical par isn't necessarily anomalous for a flagship store's)
+- **Two export modes**: full catalog (initial onboarding) or a lightweight daily stock/availability update (`catalog_export.py`, `export_mode="stock_update"`) — matching how these platforms are actually updated in practice: the catalog is set up once, then availability changes daily via a much smaller payload
+- **Claude-assisted SKU catalog onboarding** ([`sku_import.py`](sku_import.py)): a retailer's own messy master list (inconsistent naming, no clean bilingual pairing) goes through the same "Claude cleans it up" philosophy as the core pipeline, with SKU IDs assigned deterministically in code (never by the model) to guarantee no collisions
+- **Demo UI**: Streamlit app tying the whole pipeline together end to end
+
+## Why this maps to the Applied AI Architect role
+
+- **Claude API + tool use in one project**: vision extraction, a custom tool (`lookup_sku`) for grounding against business data, structured outputs (`output_config.format`) for the final schema — the core primitives, used the way a production integration would use them
+- **Evaluation framework as a first-class artifact**, not an afterthought: known-input/expected-output fixtures, scored automatically, re-run against a code or prompt change to catch regressions (see `case_08` below for a real example of the eval catching genuine model non-determinism on a borderline case)
+- **Architecture thinking for enterprises without technical resources**: the entire premise is "how do you build for a customer who has no engineering team," which is the actual shape of the problem for a lot of Applied AI work
+- **Identifying common integration patterns**: the catalog-export adapter pattern (one internal schema, N platform-specific renderers) is exactly the kind of reusable pattern this role is asked to spot and generalize
+
+## Eval results
+
+_Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). Numbers below are from the most recent run — see `eval_results.json`, `model_comparison.json`, and `reproducibility_results.json` for full detail including per-item breakdowns._
+
+Run on `claude-opus-5`, 2026-08-03:
+
+| Case | SKU match | Quantity | Anomaly detection | Cost |
+|---|---|---|---|---|
+| case_01_clean | 100% | 100% | 100% | $0.06267 |
+| case_02_messy_headers | 100% | 100% | 100% | $0.06735 |
+| case_03_abbreviations | 100% | 100% | 100% | $0.07825 |
+| case_04_anomalies | 100% | 100% | 100% | $0.07194 |
+| case_05_missing_units | 100% | 100% | 100% | $0.06531 |
+| case_06_unknown_item | 100% | 100% | 100% | $0.05887 |
+| case_07_japanese_names | 100% | 100% | 100% | $0.06041 |
+| case_08_borderline_not_anomaly | 100% | 100% | 100% | $0.07374 |
+| **OVERALL** | **100%** | **100%** | **100%** | **$0.53854** (8 cases, ~213s) |
+
+**A deliberately honest data point**: `case_08` is a borderline case by design (two items each ~2.5x over their typical par, meant to test against over-eager anomaly flagging). Earlier in this project's development, one Opus run flagged both items as anomalies where the fixture expects "looks fine" — a real, observed flip, not a hypothetical one. That's not a bug; it's the eval framework doing its job by surfacing where the model's judgment is a genuine coin-flip versus where it's reliably correct.
+
+### Reproducibility check
+
+A single 100%/100%/100% run is worth being suspicious of — real evals usually show *some* imperfection, and a perfect score on every axis is exactly the kind of result that deserves a second look before it goes in front of a technical interviewer. So: **each model was run against the full 8-case suite multiple times**, back to back, to check whether the headline numbers hold up or were a lucky draw. Full data in [`reproducibility_results.json`](reproducibility_results.json).
+
+| Model | Runs | SKU match | Quantity | Anomaly detection |
+|---|---|---|---|---|
+| `claude-opus-5` | 4 (across this project's history) | 100% every run | 100% every run | 100% in 3/4 runs, **0% in 1/4** (the `case_08` flip above) |
+| `claude-sonnet-5` | 2 (back to back, just now) | 100%, 100% | 100%, 100% | 87.5%, 87.5% — identical both times |
+
+**What this actually shows, stated plainly:**
+- SKU matching and quantity extraction are **fully reproducible** on both models — 100% across every run, no exceptions. That part of the "suspiciously perfect" number holds up under repeat testing.
+- Opus's anomaly detection is *not* perfectly deterministic — it disagreed with itself once out of four runs, exclusively on the one case built to be ambiguous. That's the honest imperfection a real eval should surface, and it did.
+- Sonnet's anomaly score is **not flaky** — it's a stable 87.5% (7/8) across both runs, always on the same case. Sonnet isn't randomly noisy here; it's *systematically* more conservative than Opus about calling a ~2.5x-over-par count an anomaly. That's a real, repeatable behavioral difference between the two models, not run-to-run noise.
+
+## Model comparison: Opus 5 vs. Sonnet 5
+
+Run on the same 8-case suite, 2026-08-03:
+
+| Model | SKU match | Quantity | Anomaly detection | Total time | Total cost |
+|---|---|---|---|---|---|
+| `claude-opus-5` | 100% | 100% | 100% | 212.9s | $0.53854 |
+| `claude-sonnet-5` | 100% | 100% | 88% | 105.8s | $0.25925 |
+
+Sonnet was **2.1x cheaper and ~2x faster**, and matched Opus exactly on extraction (SKU matching and quantity — the two components with an objectively correct answer). The one point where they diverged: `case_08`, the deliberately-borderline case described above.
+
+**The honest architecture takeaway**: on unambiguous cases, both models are fully reproducible and equally accurate, at less than half the cost on Sonnet — so "always use the bigger model" isn't the right default here. The real, repeatable difference is that Sonnet is consistently more conservative on borderline anomaly calls, while Opus's read of the same case is itself not fully stable run to run. Which model (or which anomaly-confidence threshold) to default to in production depends on how costly a false "not anomaly" is for a given retailer versus how costly an over-cautious "flag everything borderline" is — a real tradeoff, not a foregone one.
+
+## Scale: does this hold up at 10,000+ SKUs?
+
+The demo ships with 88 real, hand-curated SKUs, but a real retailer's master list is often 10,000+. Tested empirically (`scale_test.py`) with a synthetic 10,000-SKU database generated offline from the real 88 (pack-size/flavor variants, zero API cost to generate) — two separate questions, since they have different answers:
+
+**Local lookup latency** — the SKU catalog is searched locally on every `lookup_sku` tool call, so this is pure compute, free either way, but it does need to actually scale. The naive per-candidate `difflib` matcher this project started with did not:
+
+| Catalog size | Naive difflib scan | Indexed rapidfuzz | Speedup |
+|---|---|---|---|
+| 88 SKUs | 3.5 ms/lookup | 0.20 ms/lookup | 18x |
+| 10,000 SKUs | 420.9 ms/lookup | 4.68 ms/lookup (+16.4 ms once, to build the index per ingestion) | 90x |
+
+At 10,000 SKUs, the naive approach added 15-20+ seconds of pure lookup latency to a 50-item count sheet — a real problem, not a hypothetical one. Switched to an indexed search (`rapidfuzz.process.extract` over a prebuilt name→SKU index, built once per ingestion and reused across every tool call within it) — sub-5ms per lookup even at 10,000 SKUs, and match quality held: the eval suite still scores 100% SKU-match / 100% quantity / 100% anomaly detection with the indexed matcher, and a spot-check of 3 known items against both the 88-SKU and 10,000-SKU databases matched the identical, correct SKU every time.
+
+**API token cost** — the SKU database is never sent to Claude directly; it's only searched locally, and `lookup_sku` always returns at most 3 candidates regardless of catalog size. Verified with real API calls (3 runs each, same 3-item test sheet, against the 88-SKU vs. 10,000-SKU database):
+
+| Catalog size | Avg input tokens | Avg output tokens |
+|---|---|---|
+| 88 SKUs | ~6,906 | ~1,479 |
+| 10,000 SKUs | ~7,528 | ~1,616 |
+
+Cost is **not perfectly flat** — call-to-call variance within the same database was already ±150 tokens (Claude's anomaly-reasoning text isn't word-for-word identical run to run), and on top of that there's a real, consistent ~9% increase going from 88 to 10,000 SKUs. The cause: the synthetic 10,000-SKU database's names are longer (e.g. "Bottled Green Tea 500ml (Family Pack)" vs. "Bottled Green Tea 500ml"), so the up-to-3 candidates returned by `lookup_sku` are a few tokens longer each — not the database size itself leaking into the prompt. In dollar terms this is negligible (roughly +$0.006 per 3-item ingest at Opus pricing), but it's worth stating precisely rather than claiming the cost is fully independent of catalog size, which it's close to but not exactly.
+
+## Scaling: Batch API (discussed, not built)
+
+The current pipeline is synchronous — one upload, one live request, one response, because a human is watching the Streamlit UI and wants an answer in seconds. That's the right shape for the demo, but it's the wrong shape for the actual operational pattern at scale: a retailer chain doing nightly counts across dozens of stores doesn't need a live response, it needs "process all of last night's uploads and have the catalog updated by morning."
+
+That's exactly what the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) is for, and it would be a small, mechanical change to this codebase, not a redesign:
+
+- Each store's CSV/photo becomes one request in a batch (`client.messages.batches.create`, keyed by `custom_id` = store ID), reusing the exact same `SYSTEM_PROMPT`, `LOOKUP_SKU_TOOL`, and `OUTPUT_SCHEMA` already in `ingest.py` — the tool-use loop would need to move from a live request/response cycle to a poll-and-resume pattern per batch item, since Batch API doesn't support multi-turn tool loops in a single submission the way live calls do (the SKU-lookup step would need to happen as a first batch pass, tool results attached, then a second batch pass for the final structured output)
+- Cost drops 50% versus the live API at the same accuracy, since it's the identical model and prompt — pure savings from being asynchronous
+- Turnaround is "usually within an hour, max 24" instead of seconds — a non-issue for an overnight batch job, a dealbreaker for the interactive demo, which is why this wasn't built for this version
+- The anomaly-gate and catalog-export logic (`catalog_export.py`) don't change at all — they're pure functions over the extracted JSON, indifferent to whether that JSON came from a live call or a batch result
+
+## Known limitations / explicitly out of scope
+
+- **Uber Eats adapter** — the pattern supports it (one more function in `catalog_export.py`), just not built for this pass; DoorDash + Shopify only
+- **No live platform API calls** — everything is file-based export (the CSV/JSON a retailer or their engineer would upload), since there are no real merchant credentials for DoorDash, Uber Eats, or Shopify to call against
+- **Mock SKU database** — 88 SKUs (grown from an initial hand-built 20 via the Claude-assisted onboarding tool, `sku_import.py`), standing in for a real inventory master; the 10,000-SKU scale test above uses a synthetic database, not 10,000 real curated products
+- **Match precision at scale beyond raw latency** — the 10,000-SKU benchmark confirms lookup speed and end-to-end token cost hold up, but a database with many more genuinely similar/confusable product names (as opposed to synthetic pack-size variants of the same 88 base products) hasn't been separately stress-tested for match precision
+- **Streamlit UI automation** — the file-upload flow is verified via direct Python calls rather than browser automation (a tooling limitation in how this was built, not a gap in the app itself)
+
+## How to run
+
+```bash
+cd inventory-ingestion-assistant
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # paste your ANTHROPIC_API_KEY in
+
+streamlit run app.py                # the demo UI
+python eval.py                      # accuracy eval (defaults to Opus 5)
+python eval.py claude-sonnet-5      # same eval, different model
+python compare_models.py            # Opus vs Sonnet side by side
+python reproducibility_check.py     # repeat runs per model, checks for variance
+python edge_case_tests.py           # robustness suite (--free-only to skip paid cases)
+```

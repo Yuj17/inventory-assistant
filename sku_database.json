@@ -1,0 +1,1679 @@
+{
+  "_comment": "Mock SKU master for a small Japanese retailer. 'typical_par' is the normal on-hand quantity used to flag anomalies (e.g. a count far outside [typical_par * 0.2, typical_par * 3] is suspicious). 'aliases' covers messy spellings/abbreviations/Japanese names seen in real count sheets and CSVs.",
+  "skus": [
+    {
+      "sku_id": "BEV-001",
+      "name_en": "Bottled Green Tea 500ml",
+      "name_ja": "緑茶 500ml (ペットボトル)",
+      "aliases": [
+        "green tea",
+        "green tea 500",
+        "お茶",
+        "ryokucha",
+        "gtea 500ml"
+      ],
+      "category": "beverages",
+      "unit": "bottle",
+      "typical_par": 48,
+      "unit_cost_jpy": 120,
+      "retail_price_jpy": 158,
+      "description_en": "Refreshing bottled green tea, ready to drink.",
+      "description_ja": "すっきりとした味わいのペットボトル緑茶。",
+      "low_stock_threshold": 7
+    },
+    {
+      "sku_id": "BEV-002",
+      "name_en": "Canned Coffee Black 185g",
+      "name_ja": "ブラック缶コーヒー 185g",
+      "aliases": [
+        "can coffee",
+        "black coffee can",
+        "缶コーヒー",
+        "coffee can"
+      ],
+      "category": "beverages",
+      "unit": "can",
+      "typical_par": 36,
+      "unit_cost_jpy": 130,
+      "retail_price_jpy": 148,
+      "description_en": "Smooth black canned coffee, no sugar.",
+      "description_ja": "無糖のなめらかなブラックコーヒー。",
+      "low_stock_threshold": 5
+    },
+    {
+      "sku_id": "BEV-003",
+      "name_en": "Mineral Water 2L",
+      "name_ja": "ミネラルウォーター 2L",
+      "aliases": [
+        "water 2l",
+        "mineral water",
+        "水2L",
+        "big water"
+      ],
+      "category": "beverages",
+      "unit": "bottle",
+      "typical_par": 24,
+      "unit_cost_jpy": 98,
+      "retail_price_jpy": 168,
+      "description_en": "Large 2L bottle of still mineral water.",
+      "description_ja": "大容量2Lの天然水。",
+      "low_stock_threshold": 4
+    },
+    {
+      "sku_id": "SNK-001",
+      "name_en": "Rice Crackers (Senbei) 12pk",
+      "name_ja": "醤油せんべい 12枚入り",
+      "aliases": [
+        "senbei",
+        "rice cracker",
+        "せんべい",
+        "rice crackers 12p"
+      ],
+      "category": "snacks",
+      "unit": "pack",
+      "typical_par": 30,
+      "unit_cost_jpy": 258,
+      "retail_price_jpy": 398,
+      "description_en": "Crunchy Japanese rice crackers, 12-pack.",
+      "description_ja": "パリッと香ばしい和風せんべい、12枚入り。",
+      "low_stock_threshold": 4
+    },
+    {
+      "sku_id": "SNK-002",
+      "name_en": "Potato Chips Consomme 60g",
+      "name_ja": "ポテトチップス コンソメ味 60g",
+      "aliases": [
+        "chips consomme",
+        "potato chip",
+        "ポテチ",
+        "chips"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 40,
+      "unit_cost_jpy": 150,
+      "retail_price_jpy": 218,
+      "description_en": "Consomme-flavored potato chips.",
+      "description_ja": "コンソメ味のポテトチップス。",
+      "low_stock_threshold": 6
+    },
+    {
+      "sku_id": "SNK-003",
+      "name_en": "Chocolate Bar 45g",
+      "name_ja": "ミルクチョコレートバー 45g",
+      "aliases": [
+        "choco bar",
+        "chocolate",
+        "チョコ",
+        "choc bar"
+      ],
+      "category": "snacks",
+      "unit": "bar",
+      "typical_par": 60,
+      "unit_cost_jpy": 130,
+      "retail_price_jpy": 198,
+      "description_en": "Classic milk chocolate bar.",
+      "description_ja": "定番のミルクチョコレートバー。",
+      "low_stock_threshold": 9
+    },
+    {
+      "sku_id": "GRO-001",
+      "name_en": "Instant Ramen Cup",
+      "name_ja": "カップラーメン",
+      "aliases": [
+        "cup noodle",
+        "instant ramen",
+        "カップ麺",
+        "cup ramen"
+      ],
+      "category": "grocery",
+      "unit": "cup",
+      "typical_par": 50,
+      "unit_cost_jpy": 168,
+      "retail_price_jpy": 228,
+      "description_en": "Instant ramen in a ready-to-eat cup.",
+      "description_ja": "お湯を注ぐだけのカップ麺。",
+      "low_stock_threshold": 8
+    },
+    {
+      "sku_id": "GRO-002",
+      "name_en": "White Rice 5kg Bag",
+      "name_ja": "白米 5kg",
+      "aliases": [
+        "rice 5kg",
+        "rice bag",
+        "米5kg",
+        "rice"
+      ],
+      "category": "grocery",
+      "unit": "bag",
+      "typical_par": 15,
+      "unit_cost_jpy": 2480,
+      "retail_price_jpy": 2980,
+      "description_en": "Premium short-grain white rice, 5kg bag.",
+      "description_ja": "上質な国産白米、5kg入り。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "GRO-003",
+      "name_en": "Soy Sauce 1L",
+      "name_ja": "醤油 1L",
+      "aliases": [
+        "shoyu",
+        "soy sauce",
+        "醤油",
+        "soysauce 1l"
+      ],
+      "category": "grocery",
+      "unit": "bottle",
+      "typical_par": 12,
+      "unit_cost_jpy": 320,
+      "retail_price_jpy": 448,
+      "description_en": "All-purpose soy sauce, 1L bottle.",
+      "description_ja": "料理に幅広く使える万能醤油。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "GRO-004",
+      "name_en": "Miso Paste 750g",
+      "name_ja": "味噌 750g",
+      "aliases": [
+        "miso",
+        "miso paste",
+        "味噌",
+        "miso 750"
+      ],
+      "category": "grocery",
+      "unit": "tub",
+      "typical_par": 10,
+      "unit_cost_jpy": 480,
+      "retail_price_jpy": 648,
+      "description_en": "Traditional miso paste, 750g tub.",
+      "description_ja": "伝統的な製法の味噌、750g入り。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "DLY-001",
+      "name_en": "Onigiri Rice Ball (Salmon)",
+      "name_ja": "鮭おにぎり",
+      "aliases": [
+        "onigiri salmon",
+        "rice ball salmon",
+        "おにぎり鮭",
+        "onigiri"
+      ],
+      "category": "deli",
+      "unit": "piece",
+      "typical_par": 40,
+      "unit_cost_jpy": 130,
+      "retail_price_jpy": 150,
+      "description_en": "Fresh salmon onigiri rice ball, made daily.",
+      "description_ja": "毎日手作りの鮭おにぎり。",
+      "low_stock_threshold": 6
+    },
+    {
+      "sku_id": "DLY-002",
+      "name_en": "Bento Box Standard",
+      "name_ja": "幕の内弁当",
+      "aliases": [
+        "bento",
+        "lunch box",
+        "弁当",
+        "bento box"
+      ],
+      "category": "deli",
+      "unit": "box",
+      "typical_par": 25,
+      "unit_cost_jpy": 480,
+      "retail_price_jpy": 598,
+      "description_en": "Standard hot lunch bento box.",
+      "description_ja": "定番の幕の内弁当。",
+      "low_stock_threshold": 4
+    },
+    {
+      "sku_id": "DLY-003",
+      "name_en": "Sandwich Ham & Egg",
+      "name_ja": "ハムたまごサンド",
+      "aliases": [
+        "ham egg sandwich",
+        "sandwich",
+        "サンドイッチ",
+        "sando"
+      ],
+      "category": "deli",
+      "unit": "piece",
+      "typical_par": 20,
+      "unit_cost_jpy": 280,
+      "retail_price_jpy": 358,
+      "description_en": "Ham and egg sandwich on soft white bread.",
+      "description_ja": "ふわふわパンのハム＆卵サンドイッチ。",
+      "low_stock_threshold": 3
+    },
+    {
+      "sku_id": "DRY-001",
+      "name_en": "Toilet Paper 12 Roll Pack",
+      "name_ja": "トイレットペーパー 12ロール",
+      "aliases": [
+        "toilet paper",
+        "tp 12 roll",
+        "トイレットペーパー",
+        "tissue roll"
+      ],
+      "category": "household",
+      "unit": "pack",
+      "typical_par": 8,
+      "unit_cost_jpy": 980,
+      "retail_price_jpy": 1280,
+      "description_en": "12-roll pack of soft toilet paper.",
+      "description_ja": "やわらかいトイレットペーパー、12ロール入り。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "DRY-002",
+      "name_en": "Dish Soap 400ml",
+      "name_ja": "食器用洗剤 400ml",
+      "aliases": [
+        "dish soap",
+        "dishwashing liquid",
+        "食器用洗剤",
+        "soap 400ml"
+      ],
+      "category": "household",
+      "unit": "bottle",
+      "typical_par": 10,
+      "unit_cost_jpy": 210,
+      "retail_price_jpy": 298,
+      "description_en": "Concentrated dish soap, 400ml.",
+      "description_ja": "濃縮タイプの食器用洗剤。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "DRY-003",
+      "name_en": "AA Batteries 4-pack",
+      "name_ja": "単三電池 4本パック",
+      "aliases": [
+        "batteries",
+        "aa battery",
+        "単三電池",
+        "battery 4p"
+      ],
+      "category": "household",
+      "unit": "pack",
+      "typical_par": 15,
+      "unit_cost_jpy": 398,
+      "retail_price_jpy": 548,
+      "description_en": "4-pack of AA alkaline batteries.",
+      "description_ja": "アルカリ単三電池、4本入り。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "FRZ-001",
+      "name_en": "Frozen Gyoza 12pc",
+      "name_ja": "冷凍餃子 12個入り",
+      "aliases": [
+        "gyoza",
+        "frozen dumplings",
+        "冷凍餃子",
+        "gyoza 12p"
+      ],
+      "category": "frozen",
+      "unit": "pack",
+      "typical_par": 20,
+      "unit_cost_jpy": 298,
+      "retail_price_jpy": 398,
+      "description_en": "Frozen pan-fry gyoza dumplings, 12 pieces.",
+      "description_ja": "フライパンで焼くだけの冷凍餃子、12個入り。",
+      "low_stock_threshold": 3
+    },
+    {
+      "sku_id": "FRZ-002",
+      "name_en": "Ice Cream Cup Vanilla",
+      "name_ja": "バニラアイスカップ",
+      "aliases": [
+        "ice cream",
+        "vanilla ice cream",
+        "アイスクリーム",
+        "ice cream cup"
+      ],
+      "category": "frozen",
+      "unit": "cup",
+      "typical_par": 24,
+      "unit_cost_jpy": 150,
+      "retail_price_jpy": 218,
+      "description_en": "Creamy vanilla ice cream cup.",
+      "description_ja": "なめらかなバニラ味のアイスクリームカップ。",
+      "low_stock_threshold": 4
+    },
+    {
+      "sku_id": "DAI-001",
+      "name_en": "Milk 1L Carton",
+      "name_ja": "牛乳 1L",
+      "aliases": [
+        "milk",
+        "milk carton",
+        "牛乳",
+        "milk 1l"
+      ],
+      "category": "dairy",
+      "unit": "carton",
+      "typical_par": 18,
+      "unit_cost_jpy": 220,
+      "retail_price_jpy": 278,
+      "description_en": "Fresh whole milk, 1L carton.",
+      "description_ja": "新鮮な牛乳、1Lパック。",
+      "low_stock_threshold": 3
+    },
+    {
+      "sku_id": "DAI-002",
+      "name_en": "Yogurt Cup 4-pack",
+      "name_ja": "ヨーグルト 4個パック",
+      "aliases": [
+        "yogurt",
+        "yogurt 4p",
+        "ヨーグルト",
+        "yoghurt pack"
+      ],
+      "category": "dairy",
+      "unit": "pack",
+      "typical_par": 16,
+      "unit_cost_jpy": 258,
+      "retail_price_jpy": 358,
+      "description_en": "4-pack of plain yogurt cups.",
+      "description_ja": "プレーンヨーグルト、4個入りパック。",
+      "low_stock_threshold": 2
+    },
+    {
+      "sku_id": "BEV-004",
+      "name_en": "Oolong Tea 500ml",
+      "name_ja": "烏龍茶 500ml",
+      "aliases": [
+        "oolong",
+        "烏龍茶",
+        "ウーロン500",
+        "OL tea"
+      ],
+      "category": "beverages",
+      "unit": "bottle",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 100,
+      "retail_price_jpy": 148,
+      "description_en": "Crisp, unsweetened oolong tea in a handy 500ml bottle for any time of day.",
+      "description_ja": "すっきりとした後味の無糖烏龍茶。持ち運びに便利な500mlボトルです。"
+    },
+    {
+      "sku_id": "BEV-005",
+      "name_en": "Sports Drink 500ml",
+      "name_ja": "スポーツドリンク 500ml",
+      "aliases": [
+        "sports dr",
+        "スポドリ",
+        "ポカリ系",
+        "SD500"
+      ],
+      "category": "beverages",
+      "unit": "bottle",
+      "typical_par": 40,
+      "low_stock_threshold": 6,
+      "unit_cost_jpy": 105,
+      "retail_price_jpy": 158,
+      "description_en": "Fast hydration with electrolytes for workouts, hot days and recovery.",
+      "description_ja": "水分と電解質をすばやく補給。運動時や暑い日の水分補給に。"
+    },
+    {
+      "sku_id": "BEV-006",
+      "name_en": "Orange Juice 1L",
+      "name_ja": "オレンジジュース 1L",
+      "aliases": [
+        "OJ",
+        "OJ 1L",
+        "オレンジJ",
+        "オレジュ"
+      ],
+      "category": "beverages",
+      "unit": "carton",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Bright, juicy orange flavor in a family-size 1-liter carton.",
+      "description_ja": "果実感たっぷりのオレンジジュース。家族で楽しめる1Lサイズ。"
+    },
+    {
+      "sku_id": "BEV-007",
+      "name_en": "Canned Beer 350ml",
+      "name_ja": "缶ビール 350ml",
+      "aliases": [
+        "beer",
+        "ビール",
+        "缶ビール350",
+        "350缶"
+      ],
+      "category": "beverages",
+      "unit": "can",
+      "typical_par": 48,
+      "low_stock_threshold": 7,
+      "unit_cost_jpy": 165,
+      "retail_price_jpy": 238,
+      "description_en": "Chilled, crisp lager in the classic 350ml can — ready to open and enjoy.",
+      "description_ja": "キレのある喉ごしの定番350ml缶ビール。冷やしてそのままどうぞ。"
+    },
+    {
+      "sku_id": "BEV-008",
+      "name_en": "One-Cup Sake 180ml",
+      "name_ja": "カップ酒 180ml",
+      "aliases": [
+        "cup sake",
+        "ワンカップ",
+        "カップ酒",
+        "sake 180"
+      ],
+      "category": "beverages",
+      "unit": "cup",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Smooth Japanese sake in a single-serve cup — perfect warm or chilled.",
+      "description_ja": "飲みきりサイズのカップ酒。冷やでも燗でもおいしくお楽しみいただけます。"
+    },
+    {
+      "sku_id": "BEV-009",
+      "name_en": "Roasted Barley Tea 600ml",
+      "name_ja": "麦茶 600ml",
+      "aliases": [
+        "麦茶",
+        "麦茶600",
+        "barley tea",
+        "MT600"
+      ],
+      "category": "beverages",
+      "unit": "bottle",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 95,
+      "retail_price_jpy": 138,
+      "description_en": "Caffeine-free roasted barley tea with a mellow, toasty finish.",
+      "description_ja": "香ばしくまろやかなカフェインゼロの麦茶。ごくごく飲める600ml。"
+    },
+    {
+      "sku_id": "BEV-010",
+      "name_en": "Melon Soda (Can)",
+      "name_ja": "メロンソーダ 缶",
+      "aliases": [
+        "melon soda",
+        "メロンソーダ",
+        "メロソ",
+        "MS can"
+      ],
+      "category": "beverages",
+      "unit": "can",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 115,
+      "retail_price_jpy": 168,
+      "description_en": "Nostalgic sweet melon soda with a lively sparkle.",
+      "description_ja": "どこか懐かしい甘さと爽快な炭酸が楽しめるメロンソーダ。"
+    },
+    {
+      "sku_id": "BEV-011",
+      "name_en": "Corn Soup (Hot Can)",
+      "name_ja": "コーンスープ 缶（ホット）",
+      "aliases": [
+        "corn soup",
+        "コーンスープ",
+        "コンスープ",
+        "CS hot"
+      ],
+      "category": "beverages",
+      "unit": "can",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 100,
+      "retail_price_jpy": 150,
+      "description_en": "Creamy sweet corn soup served piping hot from the warmer.",
+      "description_ja": "やさしい甘みのクリーミーなコーンスープ。温かいまますぐ飲めます。"
+    },
+    {
+      "sku_id": "SNK-004",
+      "name_en": "Caramel Corn 100g",
+      "name_ja": "キャラメルコーン 100g",
+      "aliases": [
+        "caramel corn",
+        "キャラメルコーン",
+        "キャラコン",
+        "CC100"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 18,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 120,
+      "retail_price_jpy": 178,
+      "description_en": "Airy puffed corn snacks coated in rich, buttery caramel.",
+      "description_ja": "サクサク軽い食感にコクのあるキャラメルをまとった人気スナック。"
+    },
+    {
+      "sku_id": "SNK-005",
+      "name_en": "Chocolate Cookies 8-Pack",
+      "name_ja": "チョコチップクッキー 8枚入",
+      "aliases": [
+        "choco cookies",
+        "チョコクッキー",
+        "cookies 8p",
+        "チョコC"
+      ],
+      "category": "snacks",
+      "unit": "box",
+      "typical_par": 18,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 175,
+      "retail_price_jpy": 258,
+      "description_en": "Buttery cookies loaded with chocolate, individually wrapped for sharing.",
+      "description_ja": "チョコをたっぷり練り込んだサクサククッキー。個包装で分けやすい8枚入。"
+    },
+    {
+      "sku_id": "SNK-006",
+      "name_en": "Wasabi Green Peas 50g",
+      "name_ja": "わさび豆 50g",
+      "aliases": [
+        "wasabi peas",
+        "わさび豆",
+        "わさびえんどう",
+        "WP50"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 130,
+      "retail_price_jpy": 198,
+      "description_en": "Crunchy green peas with a sharp wasabi kick — a classic beer snack.",
+      "description_ja": "カリッと香ばしいえんどう豆にツンとしたわさびの辛さ。お酒のお供に。"
+    },
+    {
+      "sku_id": "SNK-007",
+      "name_en": "Dried Squid Snack",
+      "name_ja": "さきいか（おつまみ）",
+      "aliases": [
+        "squid snack",
+        "さきいか",
+        "するめ",
+        "dried squid"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 270,
+      "retail_price_jpy": 398,
+      "description_en": "Savory shredded dried squid with a satisfying chew and deep umami.",
+      "description_ja": "噛むほどに旨みが広がる、味わい深いさきいかのおつまみ。"
+    },
+    {
+      "sku_id": "SNK-008",
+      "name_en": "Umaibou Corn Sticks 5-Flavor Assortment",
+      "name_ja": "うまい棒 5種アソート",
+      "aliases": [
+        "umaibou",
+        "うまい棒",
+        "うまい棒5種",
+        "UB assort"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 150,
+      "retail_price_jpy": 218,
+      "description_en": "The beloved puffed corn stick in five favorite flavors, all in one pack.",
+      "description_ja": "みんな大好きうまい棒が5種類の味で楽しめるアソートパック。"
+    },
+    {
+      "sku_id": "SNK-009",
+      "name_en": "Kaki no Tane Rice Crackers with Peanuts 200g",
+      "name_ja": "柿の種 200g",
+      "aliases": [
+        "柿の種",
+        "kaki no tane",
+        "柿ピー",
+        "KNT200"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 270,
+      "retail_price_jpy": 398,
+      "description_en": "Spicy soy-glazed rice crackers paired with roasted peanuts in a share bag.",
+      "description_ja": "ピリッと醤油味の柿の種と香ばしいピーナッツ。みんなで楽しめる200g。"
+    },
+    {
+      "sku_id": "SNK-010",
+      "name_en": "Pretzel Sticks",
+      "name_ja": "プレッツェル スティック",
+      "aliases": [
+        "pretzel",
+        "プレッツェル",
+        "スティック菓子",
+        "PZ sticks"
+      ],
+      "category": "snacks",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 115,
+      "retail_price_jpy": 168,
+      "description_en": "Lightly salted crunchy pretzel sticks you can't stop snapping.",
+      "description_ja": "程よい塩味でカリカリ食感がやみつきになるスティックプレッツェル。"
+    },
+    {
+      "sku_id": "GRO-005",
+      "name_en": "Curry Roux Block (Medium Hot)",
+      "name_ja": "カレールー 中辛",
+      "aliases": [
+        "curry roux",
+        "カレールー",
+        "ルー中辛",
+        "curry med"
+      ],
+      "category": "grocery",
+      "unit": "box",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 170,
+      "retail_price_jpy": 248,
+      "description_en": "Rich, aromatic curry roux blocks for a restaurant-style curry at home.",
+      "description_ja": "香り豊かでコクのある中辛カレールー。お店のようなカレーがご家庭で。"
+    },
+    {
+      "sku_id": "GRO-006",
+      "name_en": "Spaghetti Pasta 500g",
+      "name_ja": "スパゲッティ 500g",
+      "aliases": [
+        "pasta",
+        "パスタ",
+        "スパゲティ500",
+        "pasta 500"
+      ],
+      "category": "grocery",
+      "unit": "bag",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 135,
+      "retail_price_jpy": 198,
+      "description_en": "Durum wheat spaghetti with a firm, springy bite — a pantry staple.",
+      "description_ja": "デュラム小麦100％のコシのあるスパゲッティ。常備しておきたい500g。"
+    },
+    {
+      "sku_id": "GRO-007",
+      "name_en": "Pasta Sauce Tomato & Basil",
+      "name_ja": "パスタソース トマト＆バジル",
+      "aliases": [
+        "pasta sauce",
+        "トマトソース",
+        "パスタソース",
+        "T&B sauce"
+      ],
+      "category": "grocery",
+      "unit": "jar",
+      "typical_par": 18,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 185,
+      "retail_price_jpy": 268,
+      "description_en": "Ripe tomatoes and fragrant basil simmered into a ready-to-toss sauce.",
+      "description_ja": "完熟トマトと香るバジルを煮込んだ、かけるだけの本格パスタソース。"
+    },
+    {
+      "sku_id": "GRO-008",
+      "name_en": "Canned Tuna in Oil",
+      "name_ja": "ツナ缶（油漬け）",
+      "aliases": [
+        "tuna",
+        "ツナ缶",
+        "シーチキン",
+        "tuna can"
+      ],
+      "category": "grocery",
+      "unit": "can",
+      "typical_par": 30,
+      "low_stock_threshold": 5,
+      "unit_cost_jpy": 108,
+      "retail_price_jpy": 158,
+      "description_en": "Tender flakes of tuna in oil — great for salads, sandwiches and rice bowls.",
+      "description_ja": "しっとりやわらかな油漬けツナ。サラダやサンドイッチ、丼にも便利。"
+    },
+    {
+      "sku_id": "GRO-009",
+      "name_en": "Canned Sweet Corn",
+      "name_ja": "コーン缶",
+      "aliases": [
+        "corn",
+        "コーン缶",
+        "スイートコーン",
+        "corn can"
+      ],
+      "category": "grocery",
+      "unit": "can",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 95,
+      "retail_price_jpy": 138,
+      "description_en": "Plump, naturally sweet corn kernels ready to add to any dish.",
+      "description_ja": "粒ぞろいで甘みたっぷりのスイートコーン。開けてすぐ使える便利な缶詰。"
+    },
+    {
+      "sku_id": "GRO-010",
+      "name_en": "Dashi Soy Sauce 500ml",
+      "name_ja": "だし醤油 500ml",
+      "aliases": [
+        "だし醤油",
+        "dashi shoyu",
+        "だし醤油500",
+        "DS500"
+      ],
+      "category": "grocery",
+      "unit": "bottle",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 270,
+      "retail_price_jpy": 398,
+      "description_en": "Soy sauce blended with savory dashi for instant depth in every dish.",
+      "description_ja": "かつおだしの旨みを効かせた万能だし醤油。かけるだけで味が決まります。"
+    },
+    {
+      "sku_id": "GRO-011",
+      "name_en": "Cooking Sake 1L",
+      "name_ja": "料理酒 1L",
+      "aliases": [
+        "料理酒",
+        "cooking sake",
+        "料理酒1L",
+        "CS1L"
+      ],
+      "category": "grocery",
+      "unit": "bottle",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Everyday cooking sake that softens ingredients and rounds out flavor.",
+      "description_ja": "素材をやわらげ、料理に深みを与える毎日使える料理酒。たっぷり1L。"
+    },
+    {
+      "sku_id": "GRO-012",
+      "name_en": "Mirin Sweet Cooking Seasoning 500ml",
+      "name_ja": "みりん 500ml",
+      "aliases": [
+        "みりん",
+        "mirin",
+        "みりん500",
+        "本みりん"
+      ],
+      "category": "grocery",
+      "unit": "bottle",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 240,
+      "retail_price_jpy": 348,
+      "description_en": "Adds gentle sweetness and a beautiful glaze to simmered dishes.",
+      "description_ja": "煮物にやさしい甘みと照りを与える、和食の定番調味料みりん。"
+    },
+    {
+      "sku_id": "GRO-013",
+      "name_en": "Granulated Sugar 1kg",
+      "name_ja": "砂糖 1kg",
+      "aliases": [
+        "砂糖",
+        "sugar",
+        "さとう1k",
+        "Sugar 1kg"
+      ],
+      "category": "grocery",
+      "unit": "bag",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 168,
+      "retail_price_jpy": 248,
+      "description_en": "Everyday fine granulated sugar in a handy 1kg bag for cooking and baking.",
+      "description_ja": "料理やお菓子作りに使いやすい、毎日の定番1kg砂糖。"
+    },
+    {
+      "sku_id": "GRO-014",
+      "name_en": "Table Salt 1kg",
+      "name_ja": "塩 1kg",
+      "aliases": [
+        "塩",
+        "salt",
+        "しお1k",
+        "Salt 1kg"
+      ],
+      "category": "grocery",
+      "unit": "bag",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 105,
+      "retail_price_jpy": 158,
+      "description_en": "Clean-tasting everyday table salt in an economical 1kg bag.",
+      "description_ja": "すっきりした味わいの毎日使える食塩、お得な1kg入り。"
+    },
+    {
+      "sku_id": "GRO-015",
+      "name_en": "Cooking Oil 1L",
+      "name_ja": "サラダ油 1L",
+      "aliases": [
+        "油",
+        "サラダ油",
+        "oil 1L",
+        "Cooking Oil"
+      ],
+      "category": "grocery",
+      "unit": "bottle",
+      "typical_par": 18,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 268,
+      "retail_price_jpy": 398,
+      "description_en": "All-purpose cooking oil in a 1L bottle for frying, sautéing and dressings.",
+      "description_ja": "揚げ物や炒め物に幅広く使える1Lボトルのサラダ油。"
+    },
+    {
+      "sku_id": "GRO-016",
+      "name_en": "Furikake Rice Seasoning",
+      "name_ja": "ふりかけ",
+      "aliases": [
+        "ふりかけ",
+        "furikake",
+        "フリカケ",
+        "rice seasoning"
+      ],
+      "category": "grocery",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Savory furikake seasoning that turns a plain bowl of rice into a meal.",
+      "description_ja": "ごはんにふりかけるだけで一気においしくなる、風味豊かなふりかけ。"
+    },
+    {
+      "sku_id": "GRO-017",
+      "name_en": "Instant Miso Soup 3-Pack",
+      "name_ja": "即席みそ汁 3食入",
+      "aliases": [
+        "みそ汁",
+        "味噌汁3P",
+        "miso soup",
+        "instant miso"
+      ],
+      "category": "grocery",
+      "unit": "pack",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 134,
+      "retail_price_jpy": 198,
+      "description_en": "Just add hot water for a comforting bowl of miso soup, three servings per pack.",
+      "description_ja": "お湯を注ぐだけで本格的な味わい、3食入りの便利な即席みそ汁。"
+    },
+    {
+      "sku_id": "GRO-018",
+      "name_en": "Green Tea Ochazuke 6-Pack",
+      "name_ja": "お茶づけ海苔 6袋入",
+      "aliases": [
+        "お茶づけ",
+        "ochazuke",
+        "茶漬け6P",
+        "green tea ochazuke"
+      ],
+      "category": "grocery",
+      "unit": "box",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 175,
+      "retail_price_jpy": 258,
+      "description_en": "Fragrant green tea ochazuke mix — pour over rice for an instant light meal.",
+      "description_ja": "ごはんにかけてお湯を注ぐだけ、香り豊かなお茶づけ6袋入り。"
+    },
+    {
+      "sku_id": "DLY-004",
+      "name_en": "Karaage Fried Chicken Bento",
+      "name_ja": "唐揚げ弁当",
+      "aliases": [
+        "から揚げ弁当",
+        "唐揚弁当",
+        "karaage bento",
+        "からあげ弁"
+      ],
+      "category": "deli",
+      "unit": "box",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 400,
+      "retail_price_jpy": 598,
+      "description_en": "Juicy Japanese-style fried chicken over rice in a ready-to-eat bento box.",
+      "description_ja": "ジューシーな唐揚げをごはんにのせた、食べごたえのあるお弁当。"
+    },
+    {
+      "sku_id": "DLY-005",
+      "name_en": "Katsu Curry Bento",
+      "name_ja": "カツカレー弁当",
+      "aliases": [
+        "カツカレー",
+        "katsu curry",
+        "カツカレー弁",
+        "katsu bento"
+      ],
+      "category": "deli",
+      "unit": "box",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 435,
+      "retail_price_jpy": 648,
+      "description_en": "Crispy pork cutlet smothered in rich curry sauce over steamed rice.",
+      "description_ja": "サクサクのとんかつに濃厚なカレーをかけた、満足感たっぷりの一品。"
+    },
+    {
+      "sku_id": "DLY-006",
+      "name_en": "Tempura Soba",
+      "name_ja": "天ぷらそば",
+      "aliases": [
+        "天そば",
+        "天ぷらそば",
+        "tempura soba",
+        "ten soba"
+      ],
+      "category": "deli",
+      "unit": "pack",
+      "typical_par": 8,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 335,
+      "retail_price_jpy": 498,
+      "description_en": "Chilled buckwheat soba served with crisp tempura and dipping broth.",
+      "description_ja": "香り豊かなそばにサクサクの天ぷらを添えた定番の一杯。"
+    },
+    {
+      "sku_id": "DLY-007",
+      "name_en": "Yakisoba Roll",
+      "name_ja": "焼きそばパン",
+      "aliases": [
+        "焼そばパン",
+        "やきそばパン",
+        "yakisoba pan",
+        "YSパン"
+      ],
+      "category": "deli",
+      "unit": "piece",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 160,
+      "retail_price_jpy": 238,
+      "description_en": "Saucy stir-fried yakisoba noodles tucked into a soft hot-dog roll.",
+      "description_ja": "ソースが香る焼きそばをふんわりパンにはさんだ人気の惣菜パン。"
+    },
+    {
+      "sku_id": "DLY-008",
+      "name_en": "Steamed Pork Bun (Nikuman)",
+      "name_ja": "肉まん",
+      "aliases": [
+        "肉まん",
+        "にくまん",
+        "nikuman",
+        "pork bun"
+      ],
+      "category": "deli",
+      "unit": "piece",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 112,
+      "retail_price_jpy": 168,
+      "description_en": "Fluffy steamed bun filled with seasoned juicy pork — best served piping hot.",
+      "description_ja": "ふんわり生地にジューシーな豚肉あんを包んだ、あつあつの肉まん。"
+    },
+    {
+      "sku_id": "DLY-009",
+      "name_en": "Egg Salad Sandwich",
+      "name_ja": "たまごサンド",
+      "aliases": [
+        "たまごサンド",
+        "卵サンド",
+        "egg sando",
+        "egg sand"
+      ],
+      "category": "deli",
+      "unit": "pack",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Creamy egg salad between slices of soft milk bread — a lunchtime classic.",
+      "description_ja": "やわらかな食パンにまろやかな卵サラダをはさんだ定番サンド。"
+    },
+    {
+      "sku_id": "DLY-010",
+      "name_en": "Fruit Sandwich",
+      "name_ja": "フルーツサンド",
+      "aliases": [
+        "フルーツサンド",
+        "果物サンド",
+        "fruit sando",
+        "フルサンド"
+      ],
+      "category": "deli",
+      "unit": "pack",
+      "typical_par": 8,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 265,
+      "retail_price_jpy": 398,
+      "description_en": "Seasonal fruit and airy whipped cream sandwiched in soft white bread.",
+      "description_ja": "季節のフルーツとふんわり生クリームをやさしい食パンでサンド。"
+    },
+    {
+      "sku_id": "DLY-011",
+      "name_en": "Fried Chicken (3 Pieces)",
+      "name_ja": "フライドチキン 3個入",
+      "aliases": [
+        "チキン3個",
+        "フライドチキン",
+        "fried chicken",
+        "FC 3pc"
+      ],
+      "category": "deli",
+      "unit": "pack",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 265,
+      "retail_price_jpy": 398,
+      "description_en": "Three pieces of crispy, golden fried chicken ready to eat on the go.",
+      "description_ja": "外はサクッと中はジューシー、食べ応えのあるフライドチキン3個入り。"
+    },
+    {
+      "sku_id": "DLY-012",
+      "name_en": "Potato Salad Cup",
+      "name_ja": "ポテトサラダ カップ",
+      "aliases": [
+        "ポテサラ",
+        "ポテトサラダ",
+        "potato salad",
+        "ポテサラC"
+      ],
+      "category": "deli",
+      "unit": "cup",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 120,
+      "retail_price_jpy": 178,
+      "description_en": "Creamy homestyle potato salad in a convenient single-serve cup.",
+      "description_ja": "やさしい味わいの手作り風ポテトサラダ、食べきりカップ入り。"
+    },
+    {
+      "sku_id": "DRY-004",
+      "name_en": "Kitchen Sponge 3-Pack",
+      "name_ja": "キッチンスポンジ 3個入",
+      "aliases": [
+        "スポンジ",
+        "スポンジ3P",
+        "sponge",
+        "kitchen sponge"
+      ],
+      "category": "household",
+      "unit": "pack",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 132,
+      "retail_price_jpy": 198,
+      "description_en": "Durable dual-layer dish sponges that lather up fast, three to a pack.",
+      "description_ja": "泡立ちがよく長持ちする2層タイプのキッチンスポンジ3個セット。"
+    },
+    {
+      "sku_id": "DRY-005",
+      "name_en": "Laundry Detergent 900g",
+      "name_ja": "洗濯洗剤 900g",
+      "aliases": [
+        "洗剤",
+        "洗濯洗剤",
+        "detergent",
+        "洗剤900g"
+      ],
+      "category": "household",
+      "unit": "bottle",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 335,
+      "retail_price_jpy": 498,
+      "description_en": "High-efficiency laundry detergent that lifts out everyday odors and stains.",
+      "description_ja": "毎日の汚れとニオイをしっかり落とす、たっぷり900gの洗濯洗剤。"
+    },
+    {
+      "sku_id": "DRY-006",
+      "name_en": "Bleach 600ml",
+      "name_ja": "塩素系漂白剤 600ml",
+      "aliases": [
+        "漂白剤",
+        "ハイター",
+        "bleach",
+        "漂白600"
+      ],
+      "category": "household",
+      "unit": "bottle",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Powerful bleach for whitening laundry and disinfecting kitchen surfaces.",
+      "description_ja": "衣類の白さを取り戻し、キッチンの除菌にも使える塩素系漂白剤。"
+    },
+    {
+      "sku_id": "DRY-007",
+      "name_en": "Air Freshener",
+      "name_ja": "消臭芳香剤",
+      "aliases": [
+        "消臭剤",
+        "芳香剤",
+        "air fresh",
+        "消臭"
+      ],
+      "category": "household",
+      "unit": "piece",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 265,
+      "retail_price_jpy": 398,
+      "description_en": "Long-lasting air freshener that neutralizes odors and leaves a clean scent.",
+      "description_ja": "気になるニオイを消して心地よい香りが続く消臭芳香剤。"
+    },
+    {
+      "sku_id": "DRY-008",
+      "name_en": "Plastic Wrap 30m",
+      "name_ja": "食品用ラップ 30m",
+      "aliases": [
+        "ラップ",
+        "ラップ30m",
+        "wrap",
+        "cling wrap"
+      ],
+      "category": "household",
+      "unit": "box",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 165,
+      "retail_price_jpy": 248,
+      "description_en": "Clingy, easy-to-cut food wrap that keeps leftovers fresh, 30m per roll.",
+      "description_ja": "密着してよく切れる、作りおきの保存に便利な30m巻きラップ。"
+    },
+    {
+      "sku_id": "DRY-009",
+      "name_en": "Trash Bags 45L 10-Pack",
+      "name_ja": "ゴミ袋 45L 10枚入",
+      "aliases": [
+        "ゴミ袋",
+        "ゴミ袋45L",
+        "trash bags",
+        "45L 10P"
+      ],
+      "category": "household",
+      "unit": "pack",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 265,
+      "retail_price_jpy": 398,
+      "description_en": "Tear-resistant 45L trash bags for everyday household waste, 10 to a pack.",
+      "description_ja": "破れにくく使いやすい45Lのゴミ袋、たっぷり10枚入り。"
+    },
+    {
+      "sku_id": "DRY-010",
+      "name_en": "Rubber Gloves",
+      "name_ja": "ゴム手袋",
+      "aliases": [
+        "ゴム手袋",
+        "手袋",
+        "gloves",
+        "ゴム手"
+      ],
+      "category": "household",
+      "unit": "pair",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 200,
+      "retail_price_jpy": 298,
+      "description_en": "Flexible rubber gloves that protect hands during dishes and cleaning.",
+      "description_ja": "水仕事やお掃除で手を守る、フィット感のよいゴム手袋。"
+    },
+    {
+      "sku_id": "FRZ-003",
+      "name_en": "Frozen Fried Rice",
+      "name_ja": "冷凍チャーハン",
+      "aliases": [
+        "冷凍炒飯",
+        "チャーハン",
+        "fried rice",
+        "冷凍CH"
+      ],
+      "category": "frozen",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 265,
+      "retail_price_jpy": 398,
+      "description_en": "Wok-style fried rice that heats up in minutes for a fast, satisfying meal.",
+      "description_ja": "レンジで数分、パラっと本格的な味わいの冷凍チャーハン。"
+    },
+    {
+      "sku_id": "FRZ-004",
+      "name_en": "Frozen Margherita Pizza",
+      "name_ja": "冷凍マルゲリータピザ",
+      "aliases": [
+        "ピザ",
+        "frz pizza",
+        "マルゲリータ",
+        "pizza M",
+        "冷凍ピザ"
+      ],
+      "category": "frozen",
+      "unit": "piece",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 324,
+      "retail_price_jpy": 498,
+      "description_en": "A classic Margherita pizza with tomato and mozzarella, oven-ready from the freezer.",
+      "description_ja": "トマトとモッツァレラの王道マルゲリータ。冷凍庫から出してすぐ焼ける本格ピザです。"
+    },
+    {
+      "sku_id": "FRZ-005",
+      "name_en": "Frozen Edamame",
+      "name_ja": "冷凍枝豆",
+      "aliases": [
+        "枝豆",
+        "edamame",
+        "frz edamame",
+        "冷凍えだまめ"
+      ],
+      "category": "frozen",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 194,
+      "retail_price_jpy": 298,
+      "description_en": "Lightly salted green soybeans, ready to thaw and serve as a quick snack.",
+      "description_ja": "塩ゆで枝豆を急速冷凍。解凍するだけでおつまみが一品できあがります。"
+    },
+    {
+      "sku_id": "FRZ-006",
+      "name_en": "Frozen French Fries",
+      "name_ja": "冷凍フライドポテト",
+      "aliases": [
+        "ポテト",
+        "fries",
+        "FF",
+        "冷凍ポテト"
+      ],
+      "category": "frozen",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 226,
+      "retail_price_jpy": 348,
+      "description_en": "Golden cut potatoes that fry or bake up crisp in minutes.",
+      "description_ja": "外はサクッ、中はホクホク。揚げても焼いてもおいしい定番フライドポテトです。"
+    },
+    {
+      "sku_id": "FRZ-007",
+      "name_en": "Frozen Karaage Fried Chicken",
+      "name_ja": "冷凍唐揚げ",
+      "aliases": [
+        "唐揚げ",
+        "karaage",
+        "から揚げ",
+        "冷凍からあげ"
+      ],
+      "category": "frozen",
+      "unit": "bag",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 259,
+      "retail_price_jpy": 398,
+      "description_en": "Juicy soy-and-ginger marinated fried chicken, just heat and eat.",
+      "description_ja": "しょうが醤油が香るジューシーな唐揚げ。温めるだけでメインやお弁当に。"
+    },
+    {
+      "sku_id": "DAI-003",
+      "name_en": "Sliced Cheese 7-Pack",
+      "name_ja": "スライスチーズ 7枚入り",
+      "aliases": [
+        "チーズ",
+        "スライスチーズ",
+        "cheese 7pk",
+        "slice cheese"
+      ],
+      "category": "dairy",
+      "unit": "pack",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 226,
+      "retail_price_jpy": 348,
+      "description_en": "Seven individually wrapped slices that melt perfectly on toast or burgers.",
+      "description_ja": "1枚ずつ包装された使いやすいスライスチーズ。トーストやハンバーガーに。"
+    },
+    {
+      "sku_id": "GRO-019",
+      "name_en": "Natto Fermented Soybeans 3-Pack",
+      "name_ja": "納豆 3パック",
+      "aliases": [
+        "納豆",
+        "natto",
+        "納豆3P",
+        "natto 3pk"
+      ],
+      "category": "grocery",
+      "unit": "pack",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 70,
+      "retail_price_jpy": 108,
+      "description_en": "Three single-serve cups of sticky fermented soybeans with sauce and mustard.",
+      "description_ja": "たれ・からし付きの食べきりサイズ3パック。毎朝のごはんのお供に。"
+    },
+    {
+      "sku_id": "DAI-004",
+      "name_en": "Butter 200g",
+      "name_ja": "バター 200g",
+      "aliases": [
+        "バター",
+        "butter",
+        "バター200",
+        "btr 200g"
+      ],
+      "category": "dairy",
+      "unit": "box",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 259,
+      "retail_price_jpy": 398,
+      "description_en": "Rich creamy butter for baking, cooking and morning toast.",
+      "description_ja": "コクのあるなめらかなバター。お菓子作りや料理、朝のトーストに。"
+    },
+    {
+      "sku_id": "DAI-005",
+      "name_en": "Coffee Creamer",
+      "name_ja": "コーヒーフレッシュ",
+      "aliases": [
+        "フレッシュ",
+        "creamer",
+        "ミルク",
+        "coffee milk"
+      ],
+      "category": "dairy",
+      "unit": "pack",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 168,
+      "retail_price_jpy": 258,
+      "description_en": "Handy portion cups of creamer to soften every cup of coffee.",
+      "description_ja": "1杯分ずつの使いやすいポーションタイプ。コーヒーをまろやかに仕上げます。"
+    },
+    {
+      "sku_id": "DAI-006",
+      "name_en": "Pudding Cup",
+      "name_ja": "カッププリン",
+      "aliases": [
+        "プリン",
+        "pudding",
+        "プリンカップ",
+        "pudding cup"
+      ],
+      "category": "dairy",
+      "unit": "cup",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 83,
+      "retail_price_jpy": 128,
+      "description_en": "Smooth egg custard pudding with caramel sauce in a single-serve cup.",
+      "description_ja": "なめらかカスタードとカラメルの相性が抜群。手軽に楽しめるカッププリンです。"
+    },
+    {
+      "sku_id": "HEA-001",
+      "name_en": "Vitamin C Tablets 60ct",
+      "name_ja": "ビタミンC サプリメント 60粒",
+      "aliases": [
+        "ビタミンC",
+        "vit C",
+        "VC 60",
+        "サプリ"
+      ],
+      "category": "health",
+      "unit": "bottle",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 454,
+      "retail_price_jpy": 698,
+      "description_en": "A 60-tablet supply of vitamin C to support daily skin and immune care.",
+      "description_ja": "1日分のビタミンCを手軽に補給できる60粒入りサプリメントです。"
+    },
+    {
+      "sku_id": "HEA-002",
+      "name_en": "Adhesive Bandages Box (20ct)",
+      "name_ja": "絆創膏 20枚入り",
+      "aliases": [
+        "絆創膏",
+        "バンドエイド",
+        "band-aid",
+        "BA 20"
+      ],
+      "category": "health",
+      "unit": "box",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 259,
+      "retail_price_jpy": 398,
+      "description_en": "Twenty flexible bandages that stay put on everyday cuts and scrapes.",
+      "description_ja": "よく曲がる部分にもしっかり密着。日常のケガに便利な20枚入りです。"
+    },
+    {
+      "sku_id": "HEA-003",
+      "name_en": "Face Masks 7-Pack",
+      "name_ja": "不織布マスク 7枚入り",
+      "aliases": [
+        "マスク",
+        "mask 7pk",
+        "マスク7枚",
+        "face mask"
+      ],
+      "category": "health",
+      "unit": "pack",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 259,
+      "retail_price_jpy": 398,
+      "description_en": "Soft three-layer nonwoven masks in a handy seven-piece pack.",
+      "description_ja": "やわらかな3層構造の不織布マスク。持ち歩きに便利な7枚入りです。"
+    },
+    {
+      "sku_id": "HEA-004",
+      "name_en": "Eye Drops",
+      "name_ja": "目薬",
+      "aliases": [
+        "目薬",
+        "eye drop",
+        "めぐすり",
+        "ED"
+      ],
+      "category": "health",
+      "unit": "bottle",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 519,
+      "retail_price_jpy": 798,
+      "description_en": "Refreshing drops that soothe tired, dry eyes after screen time.",
+      "description_ja": "疲れ目・乾き目をすっきりリフレッシュ。パソコン作業のお供に。"
+    },
+    {
+      "sku_id": "HEA-005",
+      "name_en": "Hand Sanitizer 300ml",
+      "name_ja": "手指消毒ジェル 300ml",
+      "aliases": [
+        "消毒",
+        "サニタイザー",
+        "hand san",
+        "アルコールジェル"
+      ],
+      "category": "health",
+      "unit": "bottle",
+      "typical_par": 12,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 324,
+      "retail_price_jpy": 498,
+      "description_en": "Quick-drying alcohol gel that cleans hands without water.",
+      "description_ja": "水を使わずさっと清潔。速乾タイプのアルコール手指消毒ジェルです。"
+    },
+    {
+      "sku_id": "HEA-006",
+      "name_en": "Pain Relief Tablets",
+      "name_ja": "解熱鎮痛薬 錠剤",
+      "aliases": [
+        "鎮痛薬",
+        "痛み止め",
+        "頭痛薬",
+        "painkiller"
+      ],
+      "category": "health",
+      "unit": "box",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 454,
+      "retail_price_jpy": 698,
+      "description_en": "Fast-acting tablets for headaches, fever and everyday aches.",
+      "description_ja": "頭痛や発熱、身体の痛みにすばやく作用する錠剤タイプの鎮痛薬です。"
+    },
+    {
+      "sku_id": "STA-001",
+      "name_en": "Ballpoint Pen (Black)",
+      "name_ja": "ボールペン 黒",
+      "aliases": [
+        "ボールペン",
+        "黒ペン",
+        "BP黒",
+        "pen black"
+      ],
+      "category": "stationery",
+      "unit": "piece",
+      "typical_par": 30,
+      "low_stock_threshold": 5,
+      "unit_cost_jpy": 83,
+      "retail_price_jpy": 128,
+      "description_en": "A smooth-writing black ballpoint pen for notes and forms.",
+      "description_ja": "なめらかな書き味の黒ボールペン。メモや書類の記入にぴったりです。"
+    },
+    {
+      "sku_id": "STA-002",
+      "name_en": "A5 Notebook",
+      "name_ja": "A5ノート",
+      "aliases": [
+        "ノート",
+        "A5ノート",
+        "notebook",
+        "NB A5"
+      ],
+      "category": "stationery",
+      "unit": "piece",
+      "typical_par": 24,
+      "low_stock_threshold": 4,
+      "unit_cost_jpy": 103,
+      "retail_price_jpy": 158,
+      "description_en": "Compact A5 notebook with smooth ruled pages for school or work.",
+      "description_ja": "書き心地のよい罫線ページ。学校でも仕事でも使いやすいA5サイズのノートです。"
+    },
+    {
+      "sku_id": "STA-003",
+      "name_en": "Sticky Notes",
+      "name_ja": "付箋（ふせん）",
+      "aliases": [
+        "付箋",
+        "ふせん",
+        "ポストイット",
+        "sticky"
+      ],
+      "category": "stationery",
+      "unit": "pack",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 129,
+      "retail_price_jpy": 198,
+      "description_en": "Repositionable notes for marking pages and leaving quick messages.",
+      "description_ja": "貼ってはがせる便利な付箋。ページの目印や伝言メモにお使いください。"
+    },
+    {
+      "sku_id": "STA-004",
+      "name_en": "Envelope Pack",
+      "name_ja": "封筒 セット",
+      "aliases": [
+        "封筒",
+        "envelope",
+        "封筒パック",
+        "envelopes"
+      ],
+      "category": "stationery",
+      "unit": "pack",
+      "typical_par": 20,
+      "low_stock_threshold": 3,
+      "unit_cost_jpy": 103,
+      "retail_price_jpy": 158,
+      "description_en": "A multipack of standard envelopes for letters and invoices.",
+      "description_ja": "手紙や請求書に使える標準サイズの封筒がまとめて入ったお得なパックです。"
+    },
+    {
+      "sku_id": "PET-001",
+      "name_en": "Dog Food Small Bag 1kg",
+      "name_ja": "ドッグフード 小袋 1kg",
+      "aliases": [
+        "ドッグフード",
+        "犬フード",
+        "dog food",
+        "DF 1kg"
+      ],
+      "category": "pet",
+      "unit": "bag",
+      "typical_par": 10,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 519,
+      "retail_price_jpy": 798,
+      "description_en": "A 1kg bag of balanced dry kibble for everyday feeding.",
+      "description_ja": "毎日の食事にちょうどよい1kgサイズ。栄養バランスの取れたドライフードです。"
+    },
+    {
+      "sku_id": "PET-002",
+      "name_en": "Cat Food Pouch",
+      "name_ja": "キャットフード パウチ",
+      "aliases": [
+        "猫パウチ",
+        "キャットフード",
+        "cat pouch",
+        "CF pouch"
+      ],
+      "category": "pet",
+      "unit": "pouch",
+      "typical_par": 36,
+      "low_stock_threshold": 5,
+      "unit_cost_jpy": 83,
+      "retail_price_jpy": 128,
+      "description_en": "A single-serve wet food pouch cats finish to the last bite.",
+      "description_ja": "1食使い切りのウェットタイプ。食いつきのよさが自慢のキャットフードです。"
+    },
+    {
+      "sku_id": "PET-003",
+      "name_en": "Pet Treats",
+      "name_ja": "ペット用おやつ",
+      "aliases": [
+        "おやつ",
+        "ペットおやつ",
+        "treats",
+        "ジャーキー"
+      ],
+      "category": "pet",
+      "unit": "bag",
+      "typical_par": 15,
+      "low_stock_threshold": 2,
+      "unit_cost_jpy": 259,
+      "retail_price_jpy": 398,
+      "description_en": "Tasty bite-size treats perfect for training and rewards.",
+      "description_ja": "しつけやごほうびにぴったりの食べやすい一口サイズのおやつです。"
+    }
+  ]
+}

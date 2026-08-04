@@ -1,0 +1,8 @@
+{
+  "description": "One item genuinely not in the SKU master - should still be extracted with matched_sku_id null instead of being dropped or force-matched",
+  "csv": "item,quantity,unit\nInstant Ramen Cup,40,cup\nImported Belgian Waffle Mix,6,box\n",
+  "expected_items": [
+    {"expected_sku_id": "GRO-001", "expected_quantity": 40, "expected_anomaly": false},
+    {"expected_sku_id": null, "expected_quantity": 6, "expected_anomaly": false}
+  ]
+}

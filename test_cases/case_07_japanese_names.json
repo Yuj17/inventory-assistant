@@ -1,0 +1,9 @@
+{
+  "description": "Japanese item names mixed into the count sheet, as a real store's own staff would write them",
+  "csv": "item,quantity,unit\nおにぎり鮭,36,piece\n醤油,15,bottle\n牛乳,20,carton\n",
+  "expected_items": [
+    {"expected_sku_id": "DLY-001", "expected_quantity": 36, "expected_anomaly": false},
+    {"expected_sku_id": "GRO-003", "expected_quantity": 15, "expected_anomaly": false},
+    {"expected_sku_id": "DAI-001", "expected_quantity": 20, "expected_anomaly": false}
+  ]
+}

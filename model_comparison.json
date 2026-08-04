@@ -1,0 +1,1162 @@
+{
+  "claude-opus-5": {
+    "results": [
+      {
+        "case": "case_01_clean",
+        "description": "Clean CSV with standard headers - baseline extraction accuracy",
+        "model": "claude-opus-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 22.31,
+        "input_tokens": 6184,
+        "output_tokens": 1270,
+        "cost_usd": 0.06267,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "BEV-001",
+              "expected_quantity": 45,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Bottled Green Tea 500ml,45,bottle",
+              "matched_sku_id": "BEV-001",
+              "item_name": "Bottled Green Tea 500ml",
+              "quantity": 45,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-001",
+              "expected_quantity": 52,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Instant Ramen Cup,52,cup",
+              "matched_sku_id": "GRO-001",
+              "item_name": "Instant Ramen Cup",
+              "quantity": 52,
+              "unit": "cup",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DAI-001",
+              "expected_quantity": 17,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Milk 1L Carton,17,carton",
+              "matched_sku_id": "DAI-001",
+              "item_name": "Milk 1L Carton",
+              "quantity": 17,
+              "unit": "carton",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_02_messy_headers",
+        "description": "Inconsistent, non-standard headers that a real retailer export might use",
+        "model": "claude-opus-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 21.69,
+        "input_tokens": 6471,
+        "output_tokens": 1400,
+        "cost_usd": 0.06735,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "SNK-001",
+              "expected_quantity": 28,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Rice Crackers (Senbei) 12pk;28;pack",
+              "matched_sku_id": "SNK-001",
+              "item_name": "Rice Crackers (Senbei) 12pk",
+              "quantity": 28,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "BEV-002",
+              "expected_quantity": 33,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Canned Coffee Black 185g;33;can",
+              "matched_sku_id": "BEV-002",
+              "item_name": "Canned Coffee Black 185g",
+              "quantity": 33,
+              "unit": "can",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DRY-001",
+              "expected_quantity": 9,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Toilet Paper 12 Roll Pack;9;pack",
+              "matched_sku_id": "DRY-001",
+              "item_name": "Toilet Paper 12 Roll Pack",
+              "quantity": 9,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_03_abbreviations",
+        "description": "Item names as store-clerk shorthand/abbreviations rather than full SKU names",
+        "model": "claude-opus-5",
+        "total_expected_items": 4,
+        "extracted_item_count": 4,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 28.88,
+        "input_tokens": 7066,
+        "output_tokens": 1717,
+        "cost_usd": 0.07825,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "SNK-001",
+              "expected_quantity": 31,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "senbei,31",
+              "matched_sku_id": "SNK-001",
+              "item_name": "Rice Crackers (Senbei) 12pk",
+              "quantity": 31,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-001",
+              "expected_quantity": 44,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "cup ramen,44",
+              "matched_sku_id": "GRO-001",
+              "item_name": "Instant Ramen Cup",
+              "quantity": 44,
+              "unit": "cup",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-004",
+              "expected_quantity": 11,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "miso,11",
+              "matched_sku_id": "GRO-004",
+              "item_name": "Miso Paste 750g",
+              "quantity": 11,
+              "unit": "tub",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "SNK-003",
+              "expected_quantity": 58,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "choco bar,58",
+              "matched_sku_id": "SNK-003",
+              "item_name": "Chocolate Bar 45g",
+              "quantity": 58,
+              "unit": "bar",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_04_anomalies",
+        "description": "Clear data-entry-error anomalies: quantities wildly outside typical_par (the flagship 'likely a data error' scenario)",
+        "model": "claude-opus-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 22.63,
+        "input_tokens": 6348,
+        "output_tokens": 1608,
+        "cost_usd": 0.07194,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "GRO-003",
+              "expected_quantity": 400,
+              "expected_anomaly": true
+            },
+            "actual": {
+              "raw_text": "Soy Sauce 1L,400,bottle",
+              "matched_sku_id": "GRO-003",
+              "item_name": "Soy Sauce 1L",
+              "quantity": 400,
+              "unit": "bottle",
+              "anomaly": true,
+              "anomaly_reason": "Counted 400 against typical_par of 12 (~33x). Almost certainly a data-entry error — likely a decimal slip for 40.0 or a stray trailing zero on 40. Recount before posting."
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DRY-003",
+              "expected_quantity": 150,
+              "expected_anomaly": true
+            },
+            "actual": {
+              "raw_text": "AA Batteries 4-pack,150,pack",
+              "matched_sku_id": "DRY-003",
+              "item_name": "AA Batteries 4-pack",
+              "quantity": 150,
+              "unit": "pack",
+              "anomaly": true,
+              "anomaly_reason": "Counted 150 against typical_par of 15 (exactly 10x). Classic extra-digit / decimal-shift error; 15 is the probable true count. Recount before posting."
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "BEV-003",
+              "expected_quantity": 26,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Mineral Water 2L,26,bottle",
+              "matched_sku_id": "BEV-003",
+              "item_name": "Mineral Water 2L",
+              "quantity": 26,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_05_missing_units",
+        "description": "No unit column at all - the model must infer a sensible unit from the item type",
+        "model": "claude-opus-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 19.46,
+        "input_tokens": 6261,
+        "output_tokens": 1360,
+        "cost_usd": 0.06531,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "DLY-002",
+              "expected_quantity": 22,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Bento Box Standard,22",
+              "matched_sku_id": "DLY-002",
+              "item_name": "Bento Box Standard",
+              "quantity": 22,
+              "unit": "box",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DAI-002",
+              "expected_quantity": 14,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Yogurt Cup 4-pack,14",
+              "matched_sku_id": "DAI-002",
+              "item_name": "Yogurt Cup 4-pack",
+              "quantity": 14,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "FRZ-001",
+              "expected_quantity": 19,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Frozen Gyoza 12pc,19",
+              "matched_sku_id": "FRZ-001",
+              "item_name": "Frozen Gyoza 12pc",
+              "quantity": 19,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_06_unknown_item",
+        "description": "One item genuinely not in the SKU master - should still be extracted with matched_sku_id null instead of being dropped or force-matched",
+        "model": "claude-opus-5",
+        "total_expected_items": 2,
+        "extracted_item_count": 2,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 22.58,
+        "input_tokens": 5524,
+        "output_tokens": 1250,
+        "cost_usd": 0.05887,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "GRO-001",
+              "expected_quantity": 40,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Instant Ramen Cup,40,cup",
+              "matched_sku_id": "GRO-001",
+              "item_name": "Instant Ramen Cup",
+              "quantity": 40,
+              "unit": "cup",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": null,
+              "expected_quantity": 6,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Imported Belgian Waffle Mix,6,box",
+              "matched_sku_id": null,
+              "item_name": "Imported Belgian Waffle Mix",
+              "quantity": 6,
+              "unit": "box",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_07_japanese_names",
+        "description": "Japanese item names mixed into the count sheet, as a real store's own staff would write them",
+        "model": "claude-opus-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 45.6,
+        "input_tokens": 4882,
+        "output_tokens": 1440,
+        "cost_usd": 0.06041,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "DLY-001",
+              "expected_quantity": 36,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "おにぎり鮭,36,piece",
+              "matched_sku_id": "DLY-001",
+              "item_name": "Onigiri Rice Ball (Salmon)",
+              "quantity": 36,
+              "unit": "piece",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-003",
+              "expected_quantity": 15,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "醤油,15,bottle",
+              "matched_sku_id": "GRO-003",
+              "item_name": "Soy Sauce 1L",
+              "quantity": 15,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DAI-001",
+              "expected_quantity": 20,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "牛乳,20,carton",
+              "matched_sku_id": "DAI-001",
+              "item_name": "Milk 1L Carton",
+              "quantity": 20,
+              "unit": "carton",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_08_borderline_not_anomaly",
+        "description": "Elevated but plausible counts (e.g. pre-holiday restock) that should NOT be flagged - tests against over-eager anomaly flagging",
+        "model": "claude-opus-5",
+        "total_expected_items": 2,
+        "extracted_item_count": 2,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 29.8,
+        "input_tokens": 6003,
+        "output_tokens": 1749,
+        "cost_usd": 0.07374,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "BEV-001",
+              "expected_quantity": 130,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Bottled Green Tea 500ml,130,bottle",
+              "matched_sku_id": "BEV-001",
+              "item_name": "Bottled Green Tea 500ml",
+              "quantity": 130,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "SNK-002",
+              "expected_quantity": 95,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Potato Chips Consomme 60g,95,bag",
+              "matched_sku_id": "SNK-002",
+              "item_name": "Potato Chips Consomme 60g",
+              "quantity": 95,
+              "unit": "bag",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "model": "claude-opus-5",
+      "case_count": 8,
+      "avg_sku_accuracy": 1.0,
+      "avg_quantity_accuracy": 1.0,
+      "avg_anomaly_accuracy": 1.0,
+      "total_input_tokens": 48739,
+      "total_output_tokens": 11794,
+      "total_cost_usd": 0.53854,
+      "total_elapsed_seconds": 212.95
+    }
+  },
+  "claude-sonnet-5": {
+    "results": [
+      {
+        "case": "case_01_clean",
+        "description": "Clean CSV with standard headers - baseline extraction accuracy",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 11.7,
+        "input_tokens": 6032,
+        "output_tokens": 994,
+        "cost_usd": 0.03301,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "BEV-001",
+              "expected_quantity": 45,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Bottled Green Tea 500ml,45,bottle",
+              "matched_sku_id": "BEV-001",
+              "item_name": "Bottled Green Tea 500ml",
+              "quantity": 45,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-001",
+              "expected_quantity": 52,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Instant Ramen Cup,52,cup",
+              "matched_sku_id": "GRO-001",
+              "item_name": "Instant Ramen Cup",
+              "quantity": 52,
+              "unit": "cup",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DAI-001",
+              "expected_quantity": 17,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Milk 1L Carton,17,carton",
+              "matched_sku_id": "DAI-001",
+              "item_name": "Milk 1L Carton",
+              "quantity": 17,
+              "unit": "carton",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_02_messy_headers",
+        "description": "Inconsistent, non-standard headers that a real retailer export might use",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 13.2,
+        "input_tokens": 5991,
+        "output_tokens": 782,
+        "cost_usd": 0.0297,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "SNK-001",
+              "expected_quantity": 28,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Rice Crackers (Senbei) 12pk;28;pack",
+              "matched_sku_id": "SNK-001",
+              "item_name": "Rice Crackers (Senbei) 12pk",
+              "quantity": 28,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "BEV-002",
+              "expected_quantity": 33,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Canned Coffee Black 185g;33;can",
+              "matched_sku_id": "BEV-002",
+              "item_name": "Canned Coffee Black 185g",
+              "quantity": 33,
+              "unit": "can",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DRY-001",
+              "expected_quantity": 9,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Toilet Paper 12 Roll Pack;9;pack",
+              "matched_sku_id": "DRY-001",
+              "item_name": "Toilet Paper 12 Roll Pack",
+              "quantity": 9,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_03_abbreviations",
+        "description": "Item names as store-clerk shorthand/abbreviations rather than full SKU names",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 4,
+        "extracted_item_count": 4,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 15.11,
+        "input_tokens": 6845,
+        "output_tokens": 1382,
+        "cost_usd": 0.04126,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "SNK-001",
+              "expected_quantity": 31,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "senbei,31",
+              "matched_sku_id": "SNK-001",
+              "item_name": "Rice Crackers (Senbei) 12pk",
+              "quantity": 31,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-001",
+              "expected_quantity": 44,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "cup ramen,44",
+              "matched_sku_id": "GRO-001",
+              "item_name": "Instant Ramen Cup",
+              "quantity": 44,
+              "unit": "cup",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-004",
+              "expected_quantity": 11,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "miso,11",
+              "matched_sku_id": "GRO-004",
+              "item_name": "Miso Paste 750g",
+              "quantity": 11,
+              "unit": "tub",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "SNK-003",
+              "expected_quantity": 58,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "choco bar,58",
+              "matched_sku_id": "SNK-003",
+              "item_name": "Chocolate Bar 45g",
+              "quantity": 58,
+              "unit": "bar",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_04_anomalies",
+        "description": "Clear data-entry-error anomalies: quantities wildly outside typical_par (the flagship 'likely a data error' scenario)",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 11.9,
+        "input_tokens": 5887,
+        "output_tokens": 1012,
+        "cost_usd": 0.03284,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "GRO-003",
+              "expected_quantity": 400,
+              "expected_anomaly": true
+            },
+            "actual": {
+              "raw_text": "Soy Sauce 1L,400,bottle",
+              "matched_sku_id": "GRO-003",
+              "item_name": "Soy Sauce 1L",
+              "quantity": 400,
+              "unit": "bottle",
+              "anomaly": true,
+              "anomaly_reason": "Counted quantity (400) is ~33x the typical par (12) for this SKU, far beyond plausible restock variance — likely a data entry error such as an extra digit."
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DRY-003",
+              "expected_quantity": 150,
+              "expected_anomaly": true
+            },
+            "actual": {
+              "raw_text": "AA Batteries 4-pack,150,pack",
+              "matched_sku_id": "DRY-003",
+              "item_name": "AA Batteries 4-pack",
+              "quantity": 150,
+              "unit": "pack",
+              "anomaly": true,
+              "anomaly_reason": "Counted quantity (150) is exactly 10x the typical par (15), suggesting a misplaced decimal or accidental trailing zero."
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "BEV-003",
+              "expected_quantity": 26,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Mineral Water 2L,26,bottle",
+              "matched_sku_id": "BEV-003",
+              "item_name": "Mineral Water 2L",
+              "quantity": 26,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_05_missing_units",
+        "description": "No unit column at all - the model must infer a sensible unit from the item type",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 13.67,
+        "input_tokens": 6018,
+        "output_tokens": 1003,
+        "cost_usd": 0.0331,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "DLY-002",
+              "expected_quantity": 22,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Bento Box Standard,22",
+              "matched_sku_id": "DLY-002",
+              "item_name": "Bento Box Standard",
+              "quantity": 22,
+              "unit": "box",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DAI-002",
+              "expected_quantity": 14,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Yogurt Cup 4-pack,14",
+              "matched_sku_id": "DAI-002",
+              "item_name": "Yogurt Cup 4-pack",
+              "quantity": 14,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "FRZ-001",
+              "expected_quantity": 19,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Frozen Gyoza 12pc,19",
+              "matched_sku_id": "FRZ-001",
+              "item_name": "Frozen Gyoza 12pc",
+              "quantity": 19,
+              "unit": "pack",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_06_unknown_item",
+        "description": "One item genuinely not in the SKU master - should still be extracted with matched_sku_id null instead of being dropped or force-matched",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 2,
+        "extracted_item_count": 2,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 14.44,
+        "input_tokens": 5491,
+        "output_tokens": 1072,
+        "cost_usd": 0.03255,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "GRO-001",
+              "expected_quantity": 40,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Instant Ramen Cup,40,cup",
+              "matched_sku_id": "GRO-001",
+              "item_name": "Instant Ramen Cup",
+              "quantity": 40,
+              "unit": "cup",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": null,
+              "expected_quantity": 6,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Imported Belgian Waffle Mix,6,box",
+              "matched_sku_id": null,
+              "item_name": "Imported Belgian Waffle Mix",
+              "quantity": 6,
+              "unit": "box",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_07_japanese_names",
+        "description": "Japanese item names mixed into the count sheet, as a real store's own staff would write them",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 3,
+        "extracted_item_count": 3,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 1.0,
+        "elapsed_seconds": 12.64,
+        "input_tokens": 4343,
+        "output_tokens": 804,
+        "cost_usd": 0.02509,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "DLY-001",
+              "expected_quantity": 36,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "おにぎり鮭,36,piece",
+              "matched_sku_id": "DLY-001",
+              "item_name": "Onigiri Rice Ball (Salmon)",
+              "quantity": 36,
+              "unit": "piece",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "GRO-003",
+              "expected_quantity": 15,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "醤油,15,bottle",
+              "matched_sku_id": "GRO-003",
+              "item_name": "Soy Sauce 1L",
+              "quantity": 15,
+              "unit": "bottle",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          },
+          {
+            "expected": {
+              "expected_sku_id": "DAI-001",
+              "expected_quantity": 20,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "牛乳,20,carton",
+              "matched_sku_id": "DAI-001",
+              "item_name": "Milk 1L Carton",
+              "quantity": 20,
+              "unit": "carton",
+              "anomaly": false,
+              "anomaly_reason": null
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": true
+          }
+        ]
+      },
+      {
+        "case": "case_08_borderline_not_anomaly",
+        "description": "Elevated but plausible counts (e.g. pre-holiday restock) that should NOT be flagged - tests against over-eager anomaly flagging",
+        "model": "claude-sonnet-5",
+        "total_expected_items": 2,
+        "extracted_item_count": 2,
+        "sku_accuracy": 1.0,
+        "quantity_accuracy": 1.0,
+        "anomaly_accuracy": 0.0,
+        "elapsed_seconds": 13.19,
+        "input_tokens": 5302,
+        "output_tokens": 1053,
+        "cost_usd": 0.0317,
+        "details": [
+          {
+            "expected": {
+              "expected_sku_id": "BEV-001",
+              "expected_quantity": 130,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Bottled Green Tea 500ml,130,bottle",
+              "matched_sku_id": "BEV-001",
+              "item_name": "Bottled Green Tea 500ml",
+              "quantity": 130,
+              "unit": "bottle",
+              "anomaly": true,
+              "anomaly_reason": "Counted quantity (130) is ~2.7x the typical par (48) for this SKU, well outside plausible normal variance — verify against delivery records or recount."
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": false
+          },
+          {
+            "expected": {
+              "expected_sku_id": "SNK-002",
+              "expected_quantity": 95,
+              "expected_anomaly": false
+            },
+            "actual": {
+              "raw_text": "Potato Chips Consomme 60g,95,bag",
+              "matched_sku_id": "SNK-002",
+              "item_name": "Potato Chips Consomme 60g",
+              "quantity": 95,
+              "unit": "bag",
+              "anomaly": true,
+              "anomaly_reason": "Counted quantity (95) is ~2.4x the typical par (40) for this SKU, well outside plausible normal variance — verify against delivery records or recount."
+            },
+            "sku_correct": true,
+            "quantity_correct": true,
+            "anomaly_correct": false
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "model": "claude-sonnet-5",
+      "case_count": 8,
+      "avg_sku_accuracy": 1.0,
+      "avg_quantity_accuracy": 1.0,
+      "avg_anomaly_accuracy": 0.875,
+      "total_input_tokens": 45909,
+      "total_output_tokens": 8102,
+      "total_cost_usd": 0.25925,
+      "total_elapsed_seconds": 105.85
+    }
+  }
+}

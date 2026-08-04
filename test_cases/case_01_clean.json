@@ -1,0 +1,9 @@
+{
+  "description": "Clean CSV with standard headers - baseline extraction accuracy",
+  "csv": "item,quantity,unit\nBottled Green Tea 500ml,45,bottle\nInstant Ramen Cup,52,cup\nMilk 1L Carton,17,carton\n",
+  "expected_items": [
+    {"expected_sku_id": "BEV-001", "expected_quantity": 45, "expected_anomaly": false},
+    {"expected_sku_id": "GRO-001", "expected_quantity": 52, "expected_anomaly": false},
+    {"expected_sku_id": "DAI-001", "expected_quantity": 17, "expected_anomaly": false}
+  ]
+}

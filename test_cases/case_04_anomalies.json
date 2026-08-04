@@ -1,0 +1,9 @@
+{
+  "description": "Clear data-entry-error anomalies: quantities wildly outside typical_par (the flagship 'likely a data error' scenario)",
+  "csv": "item,quantity,unit\nSoy Sauce 1L,400,bottle\nAA Batteries 4-pack,150,pack\nMineral Water 2L,26,bottle\n",
+  "expected_items": [
+    {"expected_sku_id": "GRO-003", "expected_quantity": 400, "expected_anomaly": true},
+    {"expected_sku_id": "DRY-003", "expected_quantity": 150, "expected_anomaly": true},
+    {"expected_sku_id": "BEV-003", "expected_quantity": 26, "expected_anomaly": false}
+  ]
+}

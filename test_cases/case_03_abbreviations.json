@@ -1,0 +1,10 @@
+{
+  "description": "Item names as store-clerk shorthand/abbreviations rather than full SKU names",
+  "csv": "item,qty\nsenbei,31\ncup ramen,44\nmiso,11\nchoco bar,58\n",
+  "expected_items": [
+    {"expected_sku_id": "SNK-001", "expected_quantity": 31, "expected_anomaly": false},
+    {"expected_sku_id": "GRO-001", "expected_quantity": 44, "expected_anomaly": false},
+    {"expected_sku_id": "GRO-004", "expected_quantity": 11, "expected_anomaly": false},
+    {"expected_sku_id": "SNK-003", "expected_quantity": 58, "expected_anomaly": false}
+  ]
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+.Rhistory
+outputs/
+history/
+eval_results.json
+sku_database_scaled_10k.json

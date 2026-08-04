@@ -1,0 +1,114 @@
+{
+  "claude-opus-5": {
+    "model": "claude-opus-5",
+    "n_runs": 3,
+    "runs": [
+      {
+        "avg_sku_accuracy": 1.0,
+        "avg_quantity_accuracy": 1.0,
+        "avg_anomaly_accuracy": 1.0
+      },
+      {
+        "model": "claude-opus-5",
+        "case_count": 8,
+        "avg_sku_accuracy": 1.0,
+        "avg_quantity_accuracy": 1.0,
+        "avg_anomaly_accuracy": 1.0,
+        "total_input_tokens": 48282,
+        "total_output_tokens": 11492,
+        "total_cost_usd": 0.52871,
+        "total_elapsed_seconds": 181.59
+      },
+      {
+        "model": "claude-opus-5",
+        "case_count": 8,
+        "avg_sku_accuracy": 1.0,
+        "avg_quantity_accuracy": 1.0,
+        "avg_anomaly_accuracy": 1.0,
+        "total_input_tokens": 48292,
+        "total_output_tokens": 11471,
+        "total_cost_usd": 0.52823,
+        "total_elapsed_seconds": 181.7
+      }
+    ],
+    "avg_sku_accuracy": {
+      "min": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "avg_quantity_accuracy": {
+      "min": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "avg_anomaly_accuracy": {
+      "min": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "claude-sonnet-5": {
+    "model": "claude-sonnet-5",
+    "n_runs": 2,
+    "runs": [
+      {
+        "avg_sku_accuracy": 1.0,
+        "avg_quantity_accuracy": 1.0,
+        "avg_anomaly_accuracy": 0.875
+      },
+      {
+        "model": "claude-sonnet-5",
+        "case_count": 8,
+        "avg_sku_accuracy": 1.0,
+        "avg_quantity_accuracy": 1.0,
+        "avg_anomaly_accuracy": 0.875,
+        "total_input_tokens": 45752,
+        "total_output_tokens": 7910,
+        "total_cost_usd": 0.2559,
+        "total_elapsed_seconds": 189.98
+      }
+    ],
+    "avg_sku_accuracy": {
+      "min": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    "avg_quantity_accuracy": {
+      "min": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "values": [
+        1.0,
+        1.0
+      ]
+    },
+    "avg_anomaly_accuracy": {
+      "min": 0.875,
+      "max": 0.875,
+      "mean": 0.875,
+      "values": [
+        0.875,
+        0.875
+      ]
+    }
+  }
+}

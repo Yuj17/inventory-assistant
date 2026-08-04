@@ -1,0 +1,9 @@
+{
+  "description": "Inconsistent, non-standard headers that a real retailer export might use",
+  "csv": "Product Desc;Count;On-hand Unit\nRice Crackers (Senbei) 12pk;28;pack\nCanned Coffee Black 185g;33;can\nToilet Paper 12 Roll Pack;9;pack\n",
+  "expected_items": [
+    {"expected_sku_id": "SNK-001", "expected_quantity": 28, "expected_anomaly": false},
+    {"expected_sku_id": "BEV-002", "expected_quantity": 33, "expected_anomaly": false},
+    {"expected_sku_id": "DRY-001", "expected_quantity": 9, "expected_anomaly": false}
+  ]
+}

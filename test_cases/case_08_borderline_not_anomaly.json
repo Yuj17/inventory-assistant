@@ -1,0 +1,8 @@
+{
+  "description": "Elevated but plausible counts (e.g. pre-holiday restock) that should NOT be flagged - tests against over-eager anomaly flagging",
+  "csv": "item,quantity,unit\nBottled Green Tea 500ml,130,bottle\nPotato Chips Consomme 60g,95,bag\n",
+  "expected_items": [
+    {"expected_sku_id": "BEV-001", "expected_quantity": 130, "expected_anomaly": false},
+    {"expected_sku_id": "SNK-002", "expected_quantity": 95, "expected_anomaly": false}
+  ]
+}

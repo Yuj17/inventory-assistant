@@ -1,0 +1,9 @@
+{
+  "description": "No unit column at all - the model must infer a sensible unit from the item type",
+  "csv": "item,quantity\nBento Box Standard,22\nYogurt Cup 4-pack,14\nFrozen Gyoza 12pc,19\n",
+  "expected_items": [
+    {"expected_sku_id": "DLY-002", "expected_quantity": 22, "expected_anomaly": false},
+    {"expected_sku_id": "DAI-002", "expected_quantity": 14, "expected_anomaly": false},
+    {"expected_sku_id": "FRZ-001", "expected_quantity": 19, "expected_anomaly": false}
+  ]
+}
