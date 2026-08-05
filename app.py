@@ -6,6 +6,7 @@ choice between a full catalog publish and a lightweight daily stock-only
 update."""
 
 import json
+import os
 import tempfile
 from pathlib import Path
 
@@ -55,7 +56,10 @@ def _cached_ingest_image(image_bytes: bytes, suffix: str) -> dict:
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(image_bytes)
         tmp_path = tmp.name
-    return ingest_image(tmp_path)
+    try:
+        return ingest_image(tmp_path)
+    finally:
+        os.remove(tmp_path)
 
 
 def render_result(result: dict, lang: str, key_prefix: str, default_store_name: str) -> None:

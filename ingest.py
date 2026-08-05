@@ -20,6 +20,12 @@ SKU_DB_PATH = Path(__file__).parent / "sku_database.json"
 # output; a large upload truncating mid-response is a real failure mode, not
 # a hypothetical one — see MalformedResponseError's max_tokens check below.
 MAX_TOKENS = 16000
+# Safety net against a runaway tool-use loop (e.g. the model repeatedly
+# calling lookup_sku without ever settling on a final answer). A normal
+# ingestion — even a large one — resolves in a handful of turns, since every
+# tool_use turn can carry many lookup_sku calls at once; this just bounds
+# the worst case instead of looping (and burning tokens) forever.
+MAX_TOOL_ITERATIONS = 20
 
 # The SDK auto-retries 429 (rate limit), 5xx, and connection errors with
 # jittered exponential backoff, honoring any Retry-After header. Default is 2
@@ -308,7 +314,14 @@ def _run_extraction(
     # see build_sku_search_index's docstring for why that matters at scale.
     search_index = build_sku_search_index(sku_db)
 
+    iterations = 0
     while True:
+        iterations += 1
+        if iterations > MAX_TOOL_ITERATIONS:
+            raise ExtractionAPIError(
+                "This input is causing the extraction to loop without finishing. "
+                "Try again, or split the input into smaller batches."
+            )
         response = _call_messages_api(
             model=model,
             max_tokens=MAX_TOKENS,

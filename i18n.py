@@ -10,14 +10,10 @@ STRINGS = {
             "No integration work required — Claude reads it, matches it against "
             "the SKU master, and flags anything that looks like a data error."
         ),
-        "upload_label": "Upload inventory input",
         "raw_input_expander": "Raw input",
         "photo_caption": "Uploaded count sheet",
-        "spinner_extracting": "Extracting and cross-checking against SKU database...",
         "no_items_warning": "No items were extracted from this input.",
         "success_message": "Successfully extracted {count} item(s).",
-        "error_prefix": "Couldn't process this file",
-        "unexpected_error_prefix": "Something went wrong",
         "metric_items_extracted": "Items extracted",
         "metric_matched_sku": "Matched to SKU",
         "metric_anomalies": "Anomalies flagged",
@@ -43,12 +39,10 @@ STRINGS = {
         "doordash_preview_expander": "Preview: DoorDash menu JSON",
         "no_ready_items_info": "No items are ready to publish yet — resolve the items above first.",
         "start_prompt": "Upload a CSV or photo above to get started.",
-        "language_selector_label": "Language",
         "history_header": "History",
         "new_upload_option": "New upload",
         "select_run_label": "Load a previous upload",
         "no_history_yet": "No previous uploads yet.",
-        "loaded_from_history": "Loaded from history",
         "threshold_use_custom_label": "Use one threshold for all items",
         "threshold_value_label": "Minimum units to count as \"available\"",
         "threshold_caption": (
@@ -58,7 +52,6 @@ STRINGS = {
         ),
         "metric_available": "Available",
         "metric_unavailable": "Unavailable (below threshold)",
-        "availability_table_header": "Catalog items — availability",
         "upload_label_batch": "Upload inventory input (one or more files)",
         "store_id_label": "Store ID (optional — inferred from each filename if blank)",
         "store_id_help": (
@@ -99,14 +92,10 @@ STRINGS = {
             "システム連携は不要です — ClaudeがデータをSKUマスタと照合し、"
             "データ誤りの疑いがある項目を自動で検出します。"
         ),
-        "upload_label": "在庫データをアップロード",
         "raw_input_expander": "元データ",
         "photo_caption": "アップロードされた棚卸表",
-        "spinner_extracting": "抽出中、SKUデータベースと照合しています...",
         "no_items_warning": "このデータから項目を抽出できませんでした。",
         "success_message": "{count}件の項目を正常に抽出しました。",
-        "error_prefix": "このファイルを処理できませんでした",
-        "unexpected_error_prefix": "問題が発生しました",
         "metric_items_extracted": "抽出された項目数",
         "metric_matched_sku": "SKU一致数",
         "metric_anomalies": "検出された異常数",
@@ -132,12 +121,10 @@ STRINGS = {
         "doordash_preview_expander": "プレビュー：DoorDashメニューJSON",
         "no_ready_items_info": "公開可能な項目がまだありません。上記の項目を先に解決してください。",
         "start_prompt": "上記からCSVまたは写真をアップロードして開始してください。",
-        "language_selector_label": "言語",
         "history_header": "履歴",
         "new_upload_option": "新規アップロード",
         "select_run_label": "過去のアップロードを読み込む",
         "no_history_yet": "まだ過去のアップロードはありません。",
-        "loaded_from_history": "履歴から読み込み",
         "threshold_use_custom_label": "全項目に共通のしきい値を使用",
         "threshold_value_label": "「在庫あり」とみなす最小数量",
         "threshold_caption": (
@@ -147,7 +134,6 @@ STRINGS = {
         ),
         "metric_available": "在庫あり",
         "metric_unavailable": "在庫なし（しきい値未満）",
-        "availability_table_header": "カタログ項目 — 在庫状況",
         "upload_label_batch": "在庫データをアップロード（複数ファイル可）",
         "store_id_label": "店舗ID（省略時は各ファイル名から自動推定）",
         "store_id_help": (

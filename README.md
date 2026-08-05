@@ -42,7 +42,7 @@ A recurring pattern with Japanese retailers — including large, established one
 
 ## Eval results
 
-_Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). Numbers below are from the most recent run — see `eval_results.json`, `model_comparison.json`, and `reproducibility_results.json` for full detail including per-item breakdowns._
+_Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). Numbers below are from the most recent run — see `eval_results.json`, `model_comparison.json`, and `reproducibility_results.json` for full detail including per-item breakdowns. **All 8 fixtures are CSV input** — the photo/vision path is tested separately (see "Known limitations" below) and isn't reflected in these numbers._
 
 Run on `claude-opus-5`, 2026-08-03:
 
@@ -62,17 +62,17 @@ Run on `claude-opus-5`, 2026-08-03:
 
 ### Reproducibility check
 
-A single 100%/100%/100% run is worth being suspicious of — real evals usually show *some* imperfection, and a perfect score on every axis is exactly the kind of result that deserves a second look before it goes in front of a technical interviewer. So: **each model was run against the full 8-case suite multiple times**, back to back, to check whether the headline numbers hold up or were a lucky draw. Full data in [`reproducibility_results.json`](reproducibility_results.json).
+A single 100%/100%/100% run is worth being suspicious of — real evals usually show *some* imperfection, and a perfect score on every axis is exactly the kind of result that deserves a second look before it goes in front of a technical interviewer. So: **each model was run against the full 8-case suite multiple times**, back to back, to check whether the headline numbers hold up or were a lucky draw. Full data in [`reproducibility_results.json`](reproducibility_results.json) — the numbers below are exactly what's in that file, nothing rounded up or folded in from elsewhere.
 
-| Model | Runs | SKU match | Quantity | Anomaly detection |
+| Model | Runs (all in `reproducibility_results.json`) | SKU match | Quantity | Anomaly detection |
 |---|---|---|---|---|
-| `claude-opus-5` | 4 (across this project's history) | 100% every run | 100% every run | 100% in 3/4 runs, **0% in 1/4** (the `case_08` flip above) |
-| `claude-sonnet-5` | 2 (back to back, just now) | 100%, 100% | 100%, 100% | 87.5%, 87.5% — identical both times |
+| `claude-opus-5` | 3, back to back | 100% every run | 100% every run | 100% every run |
+| `claude-sonnet-5` | 2, back to back | 100%, 100% | 100%, 100% | 87.5%, 87.5% — identical both times |
 
 **What this actually shows, stated plainly:**
-- SKU matching and quantity extraction are **fully reproducible** on both models — 100% across every run, no exceptions. That part of the "suspiciously perfect" number holds up under repeat testing.
-- Opus's anomaly detection is *not* perfectly deterministic — it disagreed with itself once out of four runs, exclusively on the one case built to be ambiguous. That's the honest imperfection a real eval should surface, and it did.
-- Sonnet's anomaly score is **not flaky** — it's a stable 87.5% (7/8) across both runs, always on the same case. Sonnet isn't randomly noisy here; it's *systematically* more conservative than Opus about calling a ~2.5x-over-par count an anomaly. That's a real, repeatable behavioral difference between the two models, not run-to-run noise.
+- SKU matching and quantity extraction are **fully reproducible** on both models — 100% across every saved run, no exceptions. That part of the "suspiciously perfect" number holds up under repeat testing.
+- All 3 saved Opus runs scored 100% on anomaly detection too — but that shouldn't be read as "Opus never disagrees with itself." The `case_08` flip described just above (one Opus run, earlier in this project's development, flagging both borderline items as anomalies) is real and is the actual reason `case_08` exists as a fixture at all. Its raw output wasn't saved into this reproducibility artifact, though, so — in the interest of only claiming what's independently checkable from what's in this repo — it's reported separately here rather than folded into the table as a 4th run.
+- Sonnet's anomaly score is **not flaky** — it's a stable 87.5% (7/8) across both saved runs, always on the same case. Sonnet isn't randomly noisy here; it's *systematically* more conservative than Opus about calling a ~2.5x-over-par count an anomaly. That's a real, repeatable behavioral difference between the two models, not run-to-run noise.
 
 ## Model comparison: Opus 5 vs. Sonnet 5
 
@@ -126,6 +126,7 @@ That's exactly what the [Batch API](https://platform.claude.com/docs/en/build-wi
 - **No live platform API calls** — everything is file-based export (the CSV/JSON a retailer or their engineer would upload), since there are no real merchant credentials for DoorDash, Uber Eats, or Shopify to call against
 - **Mock SKU database** — 88 SKUs (grown from an initial hand-built 20 via the Claude-assisted onboarding tool, `sku_import.py`), standing in for a real inventory master; the 10,000-SKU scale test above uses a synthetic database, not 10,000 real curated products
 - **Match precision at scale beyond raw latency** — the 10,000-SKU benchmark confirms lookup speed and end-to-end token cost hold up, but a database with many more genuinely similar/confusable product names (as opposed to synthetic pack-size variants of the same 88 base products) hasn't been separately stress-tested for match precision
+- **The vision (photo) path is functionally tested but not accuracy-scored** — all 8 fixtures in the eval suite (`eval.py`) are CSV input, so the 100%/100%/100% numbers above measure the CSV path only. The photo path (handwritten sheets, mixed EN/JA, crossed-out corrections, blur/noise) is exercised in `edge_case_tests.py` and manual testing, but only as a did-it-crash-and-produce-sane-output check, not against known-correct fixtures the way the CSV cases are. Extending the eval suite with scored image fixtures is the natural next step before claiming photo-path accuracy on the same footing as CSV.
 - **Streamlit UI automation** — the file-upload flow is verified via direct Python calls rather than browser automation (a tooling limitation in how this was built, not a gap in the app itself)
 
 ## How to run

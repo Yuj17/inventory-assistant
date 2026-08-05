@@ -35,10 +35,6 @@ from ingest import SKU_DB_PATH, load_sku_database
 
 Locale = Literal["en", "ja"]
 
-# Currencies with no minor unit (e.g. JPY has no "cents") — the platform
-# amount is the plain integer, not amount * 100. Extend as needed.
-ZERO_DECIMAL_CURRENCIES = {"JPY", "KRW", "VND", "CLP"}
-
 CATEGORY_LABELS: dict[str, dict[Locale, str]] = {
     "beverages": {"en": "Beverages", "ja": "飲料"},
     "snacks": {"en": "Snacks", "ja": "スナック"},
@@ -53,10 +49,12 @@ CATEGORY_LABELS: dict[str, dict[Locale, str]] = {
 }
 
 
-def _to_minor_units(amount: float, currency: str = "JPY") -> int:
-    if currency.upper() in ZERO_DECIMAL_CURRENCIES:
-        return int(round(amount))
-    return int(round(amount * 100))
+def _to_minor_units(amount: float) -> int:
+    """JPY has no minor unit ("cents") — the platform amount is the plain
+    yen integer, not amount * 100. This project is JPY-only throughout
+    (see price_jpy on every catalog item), so this doesn't need to branch
+    on currency."""
+    return int(round(amount))
 
 
 def _slugify(text: str) -> str:
@@ -145,7 +143,9 @@ def build_catalog(
         quantity = item.get("quantity", 0)
         threshold = override_threshold
         if threshold is None:
-            threshold = sku.get("low_stock_threshold", default_low_stock_threshold)
+            threshold = sku.get("low_stock_threshold")
+        if threshold is None:
+            threshold = default_low_stock_threshold
         threshold = max(1, threshold)
 
         catalog_item = {
@@ -273,7 +273,7 @@ def to_doordash_menu(
                 "merchant_supplied_id": item["sku_id"],
                 "active": item["active"],
                 "sort_id": sort_id,
-                "price": _to_minor_units(item["price_jpy"], item["currency"]),
+                "price": _to_minor_units(item["price_jpy"]),
                 "tax_rate": 0.0,
             }
         )
