@@ -102,6 +102,20 @@ def load_run(run_id: str) -> Optional[dict]:
     }
 
 
+def update_result(run_id: str, ingest_result: dict) -> None:
+    """Overwrite a saved run's result.json in place — used when a later
+    action (e.g. onboarding a new SKU for a previously-unmapped item)
+    changes what a past extraction should have matched, without spending
+    another API call to re-extract it. meta.json's item_count doesn't
+    change (same items, just a corrected match), so it's left alone."""
+    run_dir = HISTORY_DIR / run_id
+    if not run_dir.exists():
+        raise ValueError(f"Unknown run_id: {run_id}")
+    (run_dir / "result.json").write_text(
+        json.dumps(ingest_result, indent=2, ensure_ascii=False)
+    )
+
+
 def save_resolution(
     run_id: str,
     held_index: int,

@@ -50,6 +50,15 @@ STRINGS = {
         "audit_log_header": "Resolution audit log",
         "no_resolutions_yet": "No held items have been resolved yet.",
         "unmapped_markdown": "**Needs manual catalog entry — no SKU match:**",
+        "add_to_catalog_header": "Add to catalog",
+        "add_to_catalog_cost_caption": (
+            "Onboards this exact item as a new SKU using Claude (a small, real API "
+            "cost per item) and immediately re-matches it in this run."
+        ),
+        "add_to_catalog_button": "Add to catalog",
+        "add_to_catalog_spinner": "Building a catalog entry for this item...",
+        "add_to_catalog_success": "Added as {sku_id}.",
+        "add_to_catalog_reload_hint": "Reload this run from history to see it matched.",
         "shopify_download_label": "Download Shopify product CSV",
         "doordash_download_label": "Download DoorDash menu JSON",
         "doordash_preview_expander": "Preview: DoorDash menu JSON",
@@ -148,6 +157,15 @@ STRINGS = {
         "audit_log_header": "解決履歴（監査ログ）",
         "no_resolutions_yet": "まだ解決された保留項目はありません。",
         "unmapped_markdown": "**手動登録が必要 — SKU一致なし：**",
+        "add_to_catalog_header": "カタログに追加",
+        "add_to_catalog_cost_caption": (
+            "この項目をClaudeで新しいSKUとして登録します（1件ごとに少額の実API費用が"
+            "かかります）。登録後、このラン内で即座に再照合されます。"
+        ),
+        "add_to_catalog_button": "カタログに追加",
+        "add_to_catalog_spinner": "この項目のカタログ登録を作成中...",
+        "add_to_catalog_success": "{sku_id} として追加しました。",
+        "add_to_catalog_reload_hint": "履歴からこのランを再読み込みすると、一致が反映されます。",
         "shopify_download_label": "Shopify商品CSVをダウンロード",
         "doordash_download_label": "DoorDashメニューJSONをダウンロード",
         "doordash_preview_expander": "プレビュー：DoorDashメニューJSON",

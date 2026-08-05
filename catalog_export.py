@@ -130,11 +130,12 @@ def build_catalog(
 
     catalog_items, held_for_review, unmapped_items = [], [], []
 
-    for item in ingest_result.get("items", []):
+    for item_index, item in enumerate(ingest_result.get("items", [])):
         sku = sku_by_id.get(item.get("matched_sku_id"))
         if sku is None:
             unmapped_items.append(
                 {
+                    "item_index": item_index,
                     "raw_text": item.get("raw_text"),
                     "item_name": item.get("item_name"),
                     "quantity": item.get("quantity"),

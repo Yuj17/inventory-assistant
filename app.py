@@ -22,9 +22,11 @@ from history import (
     load_run,
     save_resolution,
     save_run,
+    update_result,
 )
 from i18n import error_message, localize_columns, t
 from ingest import IngestError, decode_csv_bytes, ingest_csv, ingest_image
+from sku_import import import_sku_catalog, merge_into_database
 
 st.set_page_config(page_title="Inventory Ingestion Assistant", layout="wide")
 
@@ -270,6 +272,33 @@ def render_result(
             use_container_width=True,
             key=f"{key_prefix}_unmapped_df",
         )
+
+        st.markdown(f"**{t(lang, 'add_to_catalog_header')}**")
+        st.caption(t(lang, "add_to_catalog_cost_caption"))
+        for item in catalog["unmapped_items"]:
+            item_index = item["item_index"]
+            label = item.get("item_name") or item.get("raw_text") or f"item #{item_index}"
+            with st.expander(label):
+                if st.button(
+                    t(lang, "add_to_catalog_button"), key=f"{key_prefix}_addsku_{item_index}"
+                ):
+                    with st.spinner(t(lang, "add_to_catalog_spinner")):
+                        try:
+                            source_text = item.get("raw_text") or item.get("item_name") or ""
+                            import_result = import_sku_catalog(source_text)
+                            updated_skus = merge_into_database(import_result["skus"])
+                            new_sku = updated_skus[-1]
+                            if run_id is not None:
+                                patched_result = json.loads(json.dumps(result))
+                                patched_result["items"][item_index]["matched_sku_id"] = new_sku["sku_id"]
+                                update_result(run_id, patched_result)
+                            st.success(
+                                t(lang, "add_to_catalog_success").format(sku_id=new_sku["sku_id"])
+                            )
+                            if run_id is not None:
+                                st.info(t(lang, "add_to_catalog_reload_hint"))
+                        except IngestError as exc:
+                            st.error(str(exc))
 
     if not catalog["catalog_items"]:
         st.info(t(lang, "no_ready_items_info"))
