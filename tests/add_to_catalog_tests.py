@@ -1,9 +1,10 @@
 """Free (zero API cost) correctness tests for the inline "add to catalog"
 flow: an unmapped item's stable item_index, the SKU-onboarding ID assignment
 it drives, and persisting a corrected match back into a saved run. Run with
-`python add_to_catalog_tests.py`. Does not call Claude — import_sku_catalog
-itself (the one piece that does) is exercised only by manual/paid
-verification, same practice as the barcode and expiration features.
+`python tests/add_to_catalog_tests.py` from the repo root. Does not call
+Claude — import_sku_catalog itself (the one piece that does) is exercised
+only by manual/paid verification, same practice as the barcode and
+expiration features.
 """
 
 import json
@@ -12,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from catalog_export import build_catalog
 from history import HISTORY_DIR, load_run, save_run, update_result

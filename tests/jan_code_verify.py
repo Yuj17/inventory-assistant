@@ -1,14 +1,18 @@
 """One-off, manually-run, real-API verification that the barcode/JAN
 matching feature works end-to-end against a live Claude call — not folded
 into eval.py's test_cases/*.json so it doesn't add to that suite's
-recurring cost every run. Run with `python jan_code_verify.py`.
+recurring cost every run. Run with `python tests/jan_code_verify.py`
+from the repo root.
 """
 
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import ingest_image
 
-FIXTURE_PATH = Path(__file__).parent / "test_cases" / "images" / "shelf_tag_with_barcode.png"
+FIXTURE_PATH = Path(__file__).resolve().parent.parent / "test_cases" / "images" / "shelf_tag_with_barcode.png"
 EXPECTED_JAN_CODE = "4500000000018"
 EXPECTED_SKU_ID = "BEV-001"
 

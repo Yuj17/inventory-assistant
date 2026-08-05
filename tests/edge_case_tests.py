@@ -5,17 +5,21 @@ instead of crashing with a raw traceback.
 
 Split into FREE cases (caught by validation before any API call — no cost)
 and API cases (need a real Claude call to see how the model itself handles
-weird-but-not-invalid content). Run with `python edge_case_tests.py`.
+weird-but-not-invalid content). Run with `python tests/edge_case_tests.py`
+from the repo root.
 """
 
 import io
 import random
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable, Optional
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import (
     IngestError,

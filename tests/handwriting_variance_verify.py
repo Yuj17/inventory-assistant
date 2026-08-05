@@ -4,7 +4,7 @@ seasonal/regional fish and produce a convenience-store-oriented SKU
 database was never built to include. Not folded into eval.py's
 test_cases/*.json (CSV-only, per its own docstring) so it doesn't add
 vision cost to that suite's recurring run. Run with
-`python handwriting_variance_verify.py`.
+`python tests/handwriting_variance_verify.py` from the repo root.
 
 This tests precision, not just recall: an unfamiliar item name should
 correctly land as unmapped (matched_sku_id is None) rather than getting
@@ -15,7 +15,10 @@ onigiri) IS a real catalog item, as a positive control that a name
 variant of something real still resolves correctly.
 """
 
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import ingest_image
 from test_cases.generate_mock_sheet import REGIONAL_OUT_PATH, generate_regional_variance

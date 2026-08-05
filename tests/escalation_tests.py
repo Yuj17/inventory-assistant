@@ -1,14 +1,17 @@
 """Free (zero API cost) correctness tests for the Sonnet-default /
 Opus-escalation logic in ingest.py: which items count as "borderline," and
 whether the splice-back-in logic correctly replaces the right items after a
-second-look re-extraction. Run with `python escalation_tests.py`. Does not
-call Claude — the actual escalation API call is exercised only by manual/
-paid verification (escalation_verify.py), same practice as the barcode and
-expiration features.
+second-look re-extraction. Run with `python tests/escalation_tests.py` from
+the repo root. Does not call Claude — the actual escalation API call is
+exercised only by manual/paid verification (escalation_verify.py), same
+practice as the barcode and expiration features.
 """
 
 import sys
+from pathlib import Path
 from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import _borderline_indices, _is_borderline, _splice_escalated_items
 

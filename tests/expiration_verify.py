@@ -1,8 +1,14 @@
 """One-off, manually-run, real-API verification that expiration-date
 extraction works end-to-end against a live Claude call — not folded into
 eval.py's test_cases/*.json so it doesn't add to that suite's recurring
-cost every run. Run with `python expiration_verify.py`.
+cost every run. Run with `python tests/expiration_verify.py` from the
+repo root.
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import ingest_csv
 

@@ -1,12 +1,14 @@
 """Free (zero API cost) correctness tests for the JAN/barcode matching
 primitives in ingest.py: checksum generation, exact-match lookup, and local
 barcode decoding against the committed shelf-tag fixture. Run with
-`python jan_code_tests.py`.
+`python tests/jan_code_tests.py` from the repo root.
 """
 
 import sys
 from pathlib import Path
 from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from generate_jan_codes import _ean13_check_digit, generate_jan_code
 from ingest import (
@@ -17,8 +19,9 @@ from ingest import (
     lookup_sku_by_jan_code,
 )
 
-FIXTURE_PATH = Path(__file__).parent / "test_cases" / "images" / "shelf_tag_with_barcode.png"
-BARCODE_FREE_IMAGE_PATH = Path(__file__).parent / "test_cases" / "images" / "mock_count_sheet.png"
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+FIXTURE_PATH = _REPO_ROOT / "test_cases" / "images" / "shelf_tag_with_barcode.png"
+BARCODE_FREE_IMAGE_PATH = _REPO_ROOT / "test_cases" / "images" / "mock_count_sheet.png"
 
 
 def test_generated_codes_are_valid_and_unique():

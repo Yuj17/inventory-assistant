@@ -2,8 +2,13 @@
 Sonnet-with-Opus-escalation actually triggers a second API call on
 borderline items -- not folded into eval.py's test_cases/*.json so it
 doesn't add to that suite's recurring cost every run. Run with
-`python escalation_verify.py`.
+`python tests/escalation_verify.py` from the repo root.
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import MODEL, MODEL_CSV_DEFAULT, ingest_csv
 

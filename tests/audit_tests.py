@@ -1,12 +1,14 @@
 """Free (zero API cost) correctness tests for the resolution audit trail:
 who cleared or rejected a held-back item, and when. Run with
-`python audit_tests.py`.
+`python tests/audit_tests.py` from the repo root.
 """
 
 import shutil
 import sys
 from pathlib import Path
 from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import history
 from catalog_export import build_catalog

@@ -23,8 +23,11 @@ reason: scale-testing the architecture doesn't require paying to generate
 
 import json
 import random
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ingest import (
     SKU_DB_PATH,
@@ -34,7 +37,9 @@ from ingest import (
     lookup_sku_candidates,
 )
 
-SCALED_DB_PATH = Path(__file__).parent / "sku_database_scaled_10k.json"
+# Kept alongside sku_database.json at the repo root (not under tests/),
+# consistent with every other generated/data artifact in this project.
+SCALED_DB_PATH = Path(__file__).resolve().parent.parent / "sku_database_scaled_10k.json"
 
 VARIANT_SUFFIXES_EN = [
     "Mini", "Family Pack", "Value Size", "Large", "Travel Size", "2-Pack",

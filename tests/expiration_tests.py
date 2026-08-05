@@ -1,12 +1,16 @@
 """Free (zero API cost) correctness tests for expiration/best-by date
 handling: the deterministic date-math in ingest.py's
 _apply_expiration_status, and the hold-routing it feeds in
-catalog_export.py's build_catalog. Run with `python expiration_tests.py`.
+catalog_export.py's build_catalog. Run with
+`python tests/expiration_tests.py` from the repo root.
 """
 
 import sys
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from catalog_export import build_catalog
 from ingest import _apply_expiration_status, load_sku_database
