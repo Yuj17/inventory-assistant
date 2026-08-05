@@ -51,7 +51,11 @@ def run_case(case_path: Path, model: str = "claude-opus-5") -> dict:
     usage_log: list = []
 
     start = time.monotonic()
-    result = ingest_csv(case["csv"], model=model, usage_log=usage_log)
+    # escalate=False: this eval measures one model's raw accuracy in
+    # isolation (that's the whole point of the Opus-vs-Sonnet comparison) --
+    # ingest_csv's default auto-escalation to a second model would silently
+    # turn a "Sonnet" run into a Sonnet+Opus hybrid and invalidate the numbers.
+    result = ingest_csv(case["csv"], model=model, escalate=False, usage_log=usage_log)
     elapsed = time.monotonic() - start
 
     extracted_items = result.get("items", [])

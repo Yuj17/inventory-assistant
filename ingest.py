@@ -17,6 +17,16 @@ from rapidfuzz import fuzz, process
 load_dotenv()
 
 MODEL = "claude-opus-5"
+# ingest_csv's default: the eval suite found Sonnet matches Opus exactly on
+# SKU matching and quantity (the two components with an objectively correct
+# answer) at less than half the cost — the only real divergence is anomaly
+# judgment on genuinely borderline counts (see README, case_08). So CSV
+# ingestion defaults to Sonnet and escalates only the items it's actually
+# unsure about (unmatched, or flagged anomalous) to MODEL (Opus) for a
+# second look — see _escalate_borderline_items. This constant is CSV-only:
+# ingest_image keeps defaulting to MODEL, since no accuracy comparison
+# exists yet for the vision/handwriting path (see README's Known limitations).
+MODEL_CSV_DEFAULT = "claude-sonnet-5"
 SKU_DB_PATH = Path(__file__).parent / "sku_database.json"
 # Generous enough for a few hundred line items' worth of structured JSON
 # output; a large upload truncating mid-response is a real failure mode, not
@@ -321,6 +331,71 @@ def _apply_expiration_status(result: dict, reference_date: date | None = None) -
     return result
 
 
+def _is_borderline(item: dict) -> bool:
+    """A first-pass extraction worth a second, costlier look: either no SKU
+    match was found at all, or the model itself flagged the count as a
+    possible data-entry error. Both are genuine judgment calls (not typos)
+    and, per the README's Opus/Sonnet comparison, anomaly detection is
+    specifically where the two models diverge — SKU matching and quantity
+    extraction are identical between them."""
+    return bool(item.get("anomaly")) or item.get("matched_sku_id") is None
+
+
+def _borderline_indices(items: list[dict]) -> list[int]:
+    return [i for i, item in enumerate(items) if _is_borderline(item)]
+
+
+def _splice_escalated_items(
+    items: list[dict], indices: list[int], escalated_items: list[dict]
+) -> list[dict]:
+    """Replace items[i] for each i in indices with the corresponding
+    escalated re-extraction, matched back by position within the borderline
+    subset (stable, since that subset is built from and fed to the
+    escalation call in the same fixed order). A re-extraction fed only the
+    borderline rows in isolation can lose store_id context the full sheet
+    had — carried forward from the original item when the escalated read
+    came back null."""
+    for position, original_index in enumerate(indices):
+        if position >= len(escalated_items):
+            break
+        replacement = escalated_items[position]
+        if replacement.get("store_id") is None and items[original_index].get("store_id") is not None:
+            replacement["store_id"] = items[original_index]["store_id"]
+        items[original_index] = replacement
+    return items
+
+
+def _escalate_borderline_items(
+    result: dict,
+    sku_db: list[dict],
+    escalation_model: str = MODEL,
+    usage_log: list | None = None,
+) -> dict:
+    """Re-run just the borderline items (see _is_borderline) through a
+    stronger model and splice the improved reads back in, so a large upload
+    with a handful of genuinely ambiguous rows doesn't pay full
+    escalated-model rates on every unambiguous one too."""
+    items = result.get("items", [])
+    indices = _borderline_indices(items)
+    if not indices:
+        return result
+
+    borderline_rows = "\n".join(items[i]["raw_text"] for i in indices)
+    user_content = [
+        {
+            "type": "text",
+            "text": (
+                "A first pass flagged these rows as either unmatched or a possibly "
+                "anomalous count. Re-examine each one carefully and extract it fresh — "
+                "do not assume the first pass was right.\n\n```\n" + borderline_rows + "\n```"
+            ),
+        }
+    ]
+    escalated = _run_extraction(user_content, sku_db, model=escalation_model, usage_log=usage_log)
+    result["items"] = _splice_escalated_items(items, indices, escalated.get("items", []))
+    return result
+
+
 OUTPUT_SCHEMA = {
     "type": "json_schema",
     "schema": {
@@ -521,9 +596,15 @@ def _run_extraction(
 def ingest_csv(
     csv_text: str,
     sku_db_path: Path = SKU_DB_PATH,
-    model: str = MODEL,
+    model: str = MODEL_CSV_DEFAULT,
+    escalate: bool = True,
+    escalation_model: str = MODEL,
     usage_log: list | None = None,
 ) -> dict:
+    """escalate (on by default) re-runs any borderline items — unmatched, or
+    flagged anomalous — through escalation_model for a second look; see
+    _escalate_borderline_items. Pass escalate=False for a pure single-model
+    run (e.g. the eval suite, which measures one model's raw accuracy)."""
     if not csv_text or not csv_text.strip():
         raise EmptyInputError("The uploaded file is empty.")
     sku_db = load_sku_database(sku_db_path)
@@ -533,15 +614,24 @@ def ingest_csv(
             "text": f"Here is a messy inventory CSV export. Extract every item.\n\n```csv\n{csv_text}\n```",
         }
     ]
-    return _run_extraction(user_content, sku_db, model=model, usage_log=usage_log)
+    result = _run_extraction(user_content, sku_db, model=model, usage_log=usage_log)
+    if escalate and model != escalation_model:
+        result = _escalate_borderline_items(result, sku_db, escalation_model, usage_log=usage_log)
+    return result
 
 
-def ingest_csv_bytes(raw_bytes: bytes, sku_db_path: Path = SKU_DB_PATH, model: str = MODEL) -> dict:
+def ingest_csv_bytes(
+    raw_bytes: bytes,
+    sku_db_path: Path = SKU_DB_PATH,
+    model: str = MODEL_CSV_DEFAULT,
+    escalate: bool = True,
+    escalation_model: str = MODEL,
+) -> dict:
     """Like ingest_csv, but takes raw uploaded bytes and auto-detects the
     text encoding (handles the common case of a Japanese Excel export saved
     as Shift-JIS/CP932 instead of UTF-8)."""
     csv_text = decode_csv_bytes(raw_bytes)
-    return ingest_csv(csv_text, sku_db_path, model=model)
+    return ingest_csv(csv_text, sku_db_path, model=model, escalate=escalate, escalation_model=escalation_model)
 
 
 def ingest_image(image_path: str, sku_db_path: Path = SKU_DB_PATH, model: str = MODEL) -> dict:
