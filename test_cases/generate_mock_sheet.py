@@ -167,8 +167,68 @@ def generate_messy() -> Path:
     return MESSY_OUT_PATH
 
 
+REGIONAL_OUT_PATH = Path(__file__).parent / "images" / "mock_count_sheet_regional.png"
+
+# A larger grocer's shelf carries genuinely regional/seasonal fresh fish and
+# produce a convenience-store-oriented SKU database (this project's mock
+# catalog) was never built to include -- unlike the other two fixtures,
+# which test messy handwriting of items that DO exist in the catalog, this
+# one tests the harder precision question: does an unfamiliar name get
+# fuzzy-matched to something it isn't (a false positive), or correctly land
+# as unmapped? One item (a colloquial name for salmon onigiri) IS a real
+# catalog item under an alias, as a positive control alongside the two
+# genuinely-novel negative controls.
+REGIONAL_ROWS = [
+    {"item": "しゃけおにぎり", "qty": "30"},  # colloquial reading of 鮭 -- DOES match DLY-001
+    {"item": "さんまの開き", "qty": "15"},  # dried opened saury -- fresh fish, not in the catalog
+    {"item": "つるむらさき", "qty": "8"},  # Malabar spinach -- regional produce, not in the catalog
+]
+
+
+def generate_regional_variance() -> Path:
+    """Handwritten sheet using regional/colloquial fish and produce names --
+    see REGIONAL_ROWS' comment for what each row is testing."""
+    random.seed(19)
+    img = Image.new("RGB", (WIDTH, HEIGHT), PAPER_COLOR)
+    draw = ImageDraw.Draw(img)
+
+    for y in range(160, HEIGHT - 40, 90):
+        draw.line([(40, y), (WIDTH - 40, y)], fill=LINE_COLOR, width=2)
+    draw.line([(90, 40), (90, HEIGHT - 40)], fill=(230, 170, 170), width=2)
+
+    title_font = _font(44)
+    label_font = _font(28)
+    row_font = _font(34)
+    jp_font = ImageFont.truetype(JP_FONT_PATH, 38)
+
+    draw.text((110, 45), "Count Sheet - fresh case", font=title_font, fill=PEN_COLOR)
+    draw.text((110, 98), "back room, seasonal items", font=label_font, fill=PEN_COLOR)
+
+    y = 190
+    for row in REGIONAL_ROWS:
+        jitter_x = random.randint(-6, 8)
+        jitter_y = random.randint(-10, 10)
+        angle = random.uniform(-3.5, 3.5)
+
+        row_img = Image.new("RGBA", (750, 70), (0, 0, 0, 0))
+        row_draw = ImageDraw.Draw(row_img)
+        row_draw.text((0, 5), row["item"], font=jp_font, fill=PEN_COLOR)
+        row_draw.text((470, 10), row["qty"], font=row_font, fill=PEN_COLOR)
+
+        rotated = row_img.rotate(angle, expand=True, resample=Image.BICUBIC)
+        img.paste(rotated, (105 + jitter_x, y + jitter_y), rotated)
+
+        y += 90
+
+    REGIONAL_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    img.save(REGIONAL_OUT_PATH)
+    return REGIONAL_OUT_PATH
+
+
 if __name__ == "__main__":
     path = generate()
     print(f"Wrote {path}")
     messy_path = generate_messy()
     print(f"Wrote {messy_path}")
+    regional_path = generate_regional_variance()
+    print(f"Wrote {regional_path}")
