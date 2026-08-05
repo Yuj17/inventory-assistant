@@ -154,11 +154,15 @@ CASES: list[Case] = [
 
 
 def _ingest_image_bytes(raw_bytes: bytes) -> dict:
+    import os
     import tempfile
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
         tmp.write(raw_bytes)
         tmp_path = tmp.name
-    return ingest_image(tmp_path)
+    try:
+        return ingest_image(tmp_path)
+    finally:
+        os.remove(tmp_path)
 
 
 def run(only_free: bool = False) -> int:

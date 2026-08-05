@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from ingest import decode_csv_bytes
+
 HISTORY_DIR = Path(__file__).parent / "history"
 
 
@@ -91,7 +93,12 @@ def load_run(run_id: str) -> Optional[dict]:
         "meta": meta,
         "result": result,
         "input_path": input_path,
-        "input_text": input_path.read_text() if meta["source_type"] == "csv" else None,
+        # Re-uses the same encoding-detection chain as a fresh upload (UTF-8,
+        # Shift-JIS/CP932, EUC-JP) rather than the platform default — a saved
+        # Japanese Excel export must reload the same way it was ingested.
+        "input_text": decode_csv_bytes(input_path.read_bytes())
+        if meta["source_type"] == "csv"
+        else None,
     }
 
 

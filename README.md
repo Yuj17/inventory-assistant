@@ -43,7 +43,7 @@ A recurring pattern with Japanese retailers — including large, established one
 
 ## Eval results
 
-_Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). Numbers below are from the most recent run — see `eval_results.json`, `model_comparison.json`, and `reproducibility_results.json` for full detail including per-item breakdowns. **All 8 fixtures are CSV input** — the photo/vision path is tested separately (see "Known limitations" below) and isn't reflected in these numbers._
+_Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). The table below is backed exactly by the committed [`model_comparison.json`](model_comparison.json) and [`reproducibility_results.json`](reproducibility_results.json) — per-item breakdowns are in there. Running `python eval.py` yourself writes a fresh `eval_results.json` locally (gitignored, not committed) — expect its numbers to differ slightly from the table below, since cost/timing vary a bit run to run (see "Reproducibility check" below for how much). **All 8 fixtures are CSV input** — the photo/vision path is tested separately (see "Known limitations" below) and isn't reflected in these numbers._
 
 Run on `claude-opus-5`, 2026-08-03:
 
@@ -130,6 +130,7 @@ That's exactly what the [Batch API](https://platform.claude.com/docs/en/build-wi
 - **The vision (photo) path is functionally tested but not accuracy-scored** — all 8 fixtures in the eval suite (`eval.py`) are CSV input, so the 100%/100%/100% numbers above measure the CSV path only. The photo path (handwritten sheets, mixed EN/JA, crossed-out corrections, blur/noise) is exercised in `edge_case_tests.py` and manual testing, but only as a did-it-crash-and-produce-sane-output check, not against known-correct fixtures the way the CSV cases are. Extending the eval suite with scored image fixtures is the natural next step before claiming photo-path accuracy on the same footing as CSV.
 - **Streamlit UI automation** — the file-upload flow is verified via direct Python calls rather than browser automation (a tooling limitation in how this was built, not a gap in the app itself)
 - **JAN/barcode override is silent in v1** — when an exact JAN match disagrees with Claude's fuzzy name match, the JAN match wins with no separate flag raised (deliberately not overloading `anomaly`/`anomaly_reason`, which specifically mean "quantity looks like a data-entry error"). A disagreement between the two is a real, interesting signal (e.g. a mislabeled product or a wrong barcode) that isn't surfaced anywhere yet — a natural next step, not built for this pass.
+- **Upload history has no retention/pruning** — every run (`history.py`) persists to disk forever, with no cap or cleanup. Fine for a demo; a real deployment running daily for months would need a retention policy.
 
 ## How to run
 

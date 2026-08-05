@@ -19,10 +19,15 @@ from ingest import IngestError, EmptyInputError, MAX_TOKENS, MODEL, _call_messag
 
 SKU_DB_PATH = Path(__file__).parent / "sku_database.json"
 
-KNOWN_CATEGORIES = [
-    "beverages", "snacks", "grocery", "deli", "household",
-    "frozen", "dairy",
-]
+
+def _known_categories(sku_db_path: Path = SKU_DB_PATH) -> list[str]:
+    """Derived from the live database rather than a hardcoded list, so this
+    can't silently drift out of sync as categories get added over time (it
+    already had — sku_database.json has grown to 10 categories since this
+    was first written with 7)."""
+    data = json.loads(sku_db_path.read_text())
+    return sorted({sku["category"] for sku in data["skus"]})
+
 
 IMPORT_SCHEMA = {
     "type": "json_schema",
@@ -108,13 +113,15 @@ list to flag anything genuinely ambiguous (e.g. a row that might be a duplicate 
 or text that doesn't look like a product at all)."""
 
 
-def import_sku_catalog(source_text: str, model: str = MODEL) -> dict:
+def import_sku_catalog(
+    source_text: str, model: str = MODEL, sku_db_path: Path = SKU_DB_PATH
+) -> dict:
     """Turn a rough product list into complete SKU catalog entries (without
     sku_id — that's assigned deterministically by merge_into_database)."""
     if not source_text or not source_text.strip():
         raise EmptyInputError("The product list is empty.")
 
-    system_prompt = SYSTEM_PROMPT.format(categories=", ".join(KNOWN_CATEGORIES))
+    system_prompt = SYSTEM_PROMPT.format(categories=", ".join(_known_categories(sku_db_path)))
     response = _call_messages_api(
         model=model,
         max_tokens=MAX_TOKENS,
