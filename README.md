@@ -40,7 +40,7 @@ A recurring pattern with Japanese retailers — including large, established one
 
 ## What's built
 
-The core proof-of-concept is one clean, scored loop: messy input in, structured JSON out, accuracy measured against known-correct fixtures (see Eval results, right after this section). Everything past that — batch uploads, SKU onboarding, JAN codes, expiration tracking, the audit trail, cost-optimized model routing — is a real extension built directly on top of that same pipeline, not a separate side project. Grouped that way below so the core story isn't buried in the list.
+The core proof-of-concept is one clean, scored loop: messy input in, structured JSON out, accuracy measured against known-correct fixtures (see Eval results, right after this section). Everything past that — batch uploads, SKU onboarding, JAN codes, expiration tracking, the audit trail, cost-optimized model routing, nightly Batch API processing — is a real extension built directly on top of that same pipeline, not a separate side project. Grouped that way below so the core story isn't buried in the list.
 
 ### Core pipeline
 
@@ -126,6 +126,8 @@ Each one-liner below is the whole story if you're skimming; click a "Details" li
   Free unit tests cover the ID assignment, persistence, and unmapped→catalog_items re-routing (`tests/add_to_catalog_tests.py`); the Claude onboarding call itself is the one piece only manually verified, same practice as the barcode/expiration features.
   </details>
 
+- **Nightly Batch API processing** ([`batch_ingest.py`](batch_ingest.py)): the same extraction pipeline, resubmitted as sequential batches instead of live calls, for a chain that wants "process last night's uploads by morning" instead of a live answer — see the dedicated Scaling section below for the full design and an honest real-world latency data point.
+
 ## Eval results
 
 _Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). The table below is backed exactly by the committed [`model_comparison.json`](model_comparison.json) and [`reproducibility_results.json`](reproducibility_results.json) — per-item breakdowns are in there. Running `python eval.py` yourself writes a fresh `eval_results.json` locally (gitignored, not committed) — expect its numbers to differ slightly from the table below, since cost/timing vary a bit run to run (see "Reproducibility check" below for how much). **All 8 fixtures are CSV input** — the photo/vision path is tested separately (see "Known limitations" below) and isn't reflected in these numbers._
@@ -195,16 +197,17 @@ At 10,000 SKUs, the naive approach added 15-20+ seconds of pure lookup latency t
 
 Cost is **not perfectly flat** — call-to-call variance within the same database was already ±150 tokens (Claude's anomaly-reasoning text isn't word-for-word identical run to run), and on top of that there's a real, consistent ~9% increase going from 88 to 10,000 SKUs. The cause: the synthetic 10,000-SKU database's names are longer (e.g. "Bottled Green Tea 500ml (Family Pack)" vs. "Bottled Green Tea 500ml"), so the up-to-3 candidates returned by `lookup_sku` are a few tokens longer each — not the database size itself leaking into the prompt. In dollar terms this is negligible (roughly +$0.006 per 3-item ingest at Opus pricing), but it's worth stating precisely rather than claiming the cost is fully independent of catalog size, which it's close to but not exactly.
 
-## Scaling: Batch API (discussed, not built)
+## Scaling: Batch API
 
-The current pipeline is synchronous — one upload, one live request, one response, because a human is watching the Streamlit UI and wants an answer in seconds. That's the right shape for the demo, but it's the wrong shape for the actual operational pattern at scale: a retailer chain doing nightly counts across dozens of stores doesn't need a live response, it needs "process all of last night's uploads and have the catalog updated by morning."
+The Streamlit demo's pipeline is synchronous — one upload, one live request, one response, because a human is watching and wants an answer in seconds. That's the right shape for the demo, but it's the wrong shape for the actual operational pattern at scale: a retailer chain doing nightly counts across dozens of stores doesn't need a live response, it needs "process all of last night's uploads and have the catalog updated by morning." That's exactly what the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) is for — `batch_ingest.py` builds and reuses this instead of just describing it.
 
-That's exactly what the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) is for, and it would be a small, mechanical change to this codebase, not a redesign:
+- Each store's CSV/photo becomes one request in a batch (`client.messages.batches.create`, keyed by `custom_id` = store ID), reusing the exact same `SYSTEM_PROMPT`, `LOOKUP_SKU_TOOL`, and `OUTPUT_SCHEMA` already in `ingest.py` — no extraction logic is duplicated, only how requests get submitted changes.
+- Batch API requests are single, stateless calls, so the live path's multi-turn tool loop becomes a poll-and-resume pattern across *sequential batches*, one per turn: a `tool_phase` round resolves `lookup_sku` calls locally against the same indexed search every live call uses, then a `final_phase` round gets the structured output. Items that finish early (no more tool calls needed) drop out of later rounds instead of waiting on the slowest item in the batch.
+- The anomaly-gate and catalog-export logic (`catalog_export.py`) don't change at all — they're pure functions over the extracted JSON, indifferent to whether that JSON came from a live call or a batch result.
 
-- Each store's CSV/photo becomes one request in a batch (`client.messages.batches.create`, keyed by `custom_id` = store ID), reusing the exact same `SYSTEM_PROMPT`, `LOOKUP_SKU_TOOL`, and `OUTPUT_SCHEMA` already in `ingest.py` — the tool-use loop would need to move from a live request/response cycle to a poll-and-resume pattern per batch item, since Batch API doesn't support multi-turn tool loops in a single submission the way live calls do (the SKU-lookup step would need to happen as a first batch pass, tool results attached, then a second batch pass for the final structured output)
-- Cost drops 50% versus the live API at the same accuracy, since it's the identical model and prompt — pure savings from being asynchronous
-- Turnaround is "usually within an hour, max 24" instead of seconds — a non-issue for an overnight batch job, a dealbreaker for the interactive demo, which is why this wasn't built for this version
-- The anomaly-gate and catalog-export logic (`catalog_export.py`) don't change at all — they're pure functions over the extracted JSON, indifferent to whether that JSON came from a live call or a batch result
+**Verified against a real 2-store batch, not just imported cleanly** (`tests/batch_verify.py`): both stores' items came back correctly matched to real SKUs across the full tool_phase → final_phase round sequence. Free unit tests (`tests/batch_ingest_tests.py`) cover the deterministic, local pieces — building each item's initial request content, and routing an invalid item (empty CSV, corrupted image) straight to an error without ever submitting a batch.
+
+**An honest latency data point, not the vendor's headline number**: Anthropic documents Batch API turnaround as "usually within an hour, max 24." The real run backing the verification above took much longer than "usually within an hour" — one round sat at `processing_status: in_progress` for close to 7 hours before completing, while the following two rounds each finished in 3-4 minutes once the queue cleared. That slow round coincided with a period of genuine Anthropic API overload (`529 Overloaded` errors) independently hit elsewhere in this same session, not a bug in this code — but it's a real, observed data point, not a hypothetical one, and the honest takeaway is: for a nightly batch job, budget for the full 24-hour window, not the "usually an hour" case. The 50% cost reduction versus the live API is Anthropic's documented, flat Batch API pricing (identical model and prompt either way) — not something this project re-benchmarked, since it's a fixed platform rate rather than model- or prompt-specific behavior.
 
 ## Known limitations / explicitly out of scope
 
@@ -258,6 +261,8 @@ python tests/escalation_tests.py          # Sonnet/Opus escalation-routing unit 
 python tests/escalation_verify.py         # escalation end-to-end check against real Claude calls (paid)
 python tests/handwriting_variance_verify.py  # regional fish/produce handwriting precision check (paid)
 python tests/scale_test.py                # 10,000-SKU cost/latency benchmark (small real API cost)
+python tests/batch_ingest_tests.py        # batch request-building unit tests (free, no API calls)
+python tests/batch_verify.py              # real Batch API round-trip check (paid, can take hours -- see Scaling section)
 ```
 
 Everything under `tests/` is a test or one-off manual-verification script, run from the repo root exactly as above (each adds the root to `sys.path` itself, so this works whether you're running one file or all of them). `*_tests.py` files are free and safe to run anytime; `*_verify.py` files make real, small Claude API calls and are meant to be run manually, not in a loop.
