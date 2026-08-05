@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import anthropic
@@ -298,6 +299,28 @@ def _apply_jan_code_overrides(
     return result
 
 
+def _apply_expiration_status(result: dict, reference_date: date | None = None) -> dict:
+    """Whether an extracted expiration_date is actually in the past is a
+    plain date comparison, not something Claude should judge — same
+    philosophy as the JAN-code override above. Sets item["expired"] to
+    True/False when expiration_date parses cleanly, or None when it's
+    missing or unparseable (unknown/not-applicable, and must never trigger
+    a hold — only an explicit True should)."""
+    ref = reference_date if reference_date is not None else date.today()
+    for item in result.get("items", []):
+        expiration_date = item.get("expiration_date")
+        if not expiration_date:
+            item["expired"] = None
+            continue
+        try:
+            parsed = date.fromisoformat(expiration_date)
+        except (ValueError, TypeError):
+            item["expired"] = None
+            continue
+        item["expired"] = parsed < ref
+    return result
+
+
 OUTPUT_SCHEMA = {
     "type": "json_schema",
     "schema": {
@@ -317,6 +340,7 @@ OUTPUT_SCHEMA = {
                         "anomaly_reason": {"type": ["string", "null"]},
                         "store_id": {"type": ["string", "null"]},
                         "jan_code": {"type": ["string", "null"]},
+                        "expiration_date": {"type": ["string", "null"]},
                     },
                     "required": [
                         "raw_text",
@@ -328,6 +352,7 @@ OUTPUT_SCHEMA = {
                         "anomaly_reason",
                         "store_id",
                         "jan_code",
+                        "expiration_date",
                     ],
                     "additionalProperties": False,
                 },
@@ -366,6 +391,10 @@ you in a "Barcode(s) detected" note earlier in this conversation (if present, pr
 value exactly rather than trying to read barcode digits yourself). If one is available, set \
 jan_code to that value verbatim. Never invent a jan_code — if none is genuinely present, set \
 it to null.
+7. Check whether a best-by, use-by, or expiration date is available for a line item — printed \
+on packaging in a photo, or present in a CSV column. Normalize it to YYYY-MM-DD format \
+regardless of how it's written in the source (e.g. "2026年8月10日" or "26.8.10" both become \
+"2026-08-10"). Never invent an expiration_date — if none is genuinely present, set it to null.
 
 Return every line item you can identify, even ones you're unsure about."""
 
@@ -485,7 +514,8 @@ def _run_extraction(
         raise MalformedResponseError(
             "Claude's response could not be parsed as JSON. This is unexpected — try again."
         ) from exc
-    return _apply_jan_code_overrides(parsed, sku_db, build_jan_code_index(sku_db))
+    parsed = _apply_jan_code_overrides(parsed, sku_db, build_jan_code_index(sku_db))
+    return _apply_expiration_status(parsed)
 
 
 def ingest_csv(

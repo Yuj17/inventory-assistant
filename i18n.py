@@ -31,6 +31,7 @@ STRINGS = {
         "catalog_language_label": "Catalog language",
         "metric_ready": "Ready to publish",
         "metric_held": "Held for review",
+        "metric_expired": "Held — past date",
         "metric_unmapped": "Needs manual catalog entry",
         "held_back_markdown": "**Held back — flagged count, not published:**",
         "unmapped_markdown": "**Needs manual catalog entry — no SKU match:**",
@@ -113,6 +114,7 @@ STRINGS = {
         "catalog_language_label": "カタログの言語",
         "metric_ready": "公開可能",
         "metric_held": "確認待ち（保留）",
+        "metric_expired": "保留 — 期限切れ",
         "metric_unmapped": "手動登録が必要",
         "held_back_markdown": "**保留中 — 数量に異常があるため未公開：**",
         "unmapped_markdown": "**手動登録が必要 — SKU一致なし：**",
@@ -186,6 +188,8 @@ COLUMN_LABELS = {
     "low_stock_threshold": {"en": "Threshold", "ja": "しきい値"},
     "active": {"en": "Available?", "ja": "在庫あり？"},
     "name": {"en": "Name", "ja": "商品名"},
+    "expiration_date": {"en": "Expiration date", "ja": "期限日"},
+    "hold_reasons": {"en": "Hold reason(s)", "ja": "保留理由"},
 }
 
 

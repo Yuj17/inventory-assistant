@@ -98,15 +98,19 @@ def build_catalog(
 
     - catalog_items: matched to a known SKU, count looks sane -> safe to publish
       (each one carries an "active" availability status — see below)
-    - held_for_review: matched to a known SKU but the count was flagged as an
-      anomaly by ingest.py -> price/description are known, but we do NOT trust
-      the counted quantity enough to publish live availability from it
+    - held_for_review: matched to a known SKU but held back for one or more
+      reasons (see hold_reasons on each item): "anomaly" (the count was
+      flagged by ingest.py) and/or "expired" (its expiration_date has
+      passed, per ingest.py's deterministic date check) -> price/description
+      are known, but we do NOT trust this item enough to publish live
+      availability from it
     - unmapped_items: no SKU match at all -> needs a human to create the
       catalog entry before this item can be sold anywhere
 
-    Anomalous counts are deliberately excluded from live availability: pushing
+    Held-back items are deliberately excluded from live availability: pushing
     "400 in stock" to DoorDash when the real count is likely 4 causes
-    overselling and cancelled orders. Flag it, don't ship it downstream.
+    overselling and cancelled orders; selling stock that's already past its
+    use-by date is worse. Flag it, don't ship it downstream.
 
     Availability threshold: a catalog item's "active" status is
     quantity_available >= threshold, where threshold is (in priority order)
@@ -159,13 +163,24 @@ def build_catalog(
             "price_jpy": sku["retail_price_jpy"],
             "currency": "JPY",
             "jan_code": sku.get("jan_code"),
+            "expiration_date": item.get("expiration_date"),
             "quantity_available": quantity,
             "low_stock_threshold": threshold,
             "active": quantity >= threshold,
         }
 
+        # An item can be held for more than one reason at once (e.g. an
+        # anomalous count on something that's also past its date) — collect
+        # every reason that applies rather than picking just one.
+        hold_reasons = []
         if item.get("anomaly"):
+            hold_reasons.append("anomaly")
             catalog_item["anomaly_reason"] = item.get("anomaly_reason")
+        if item.get("expired") is True:
+            hold_reasons.append("expired")
+
+        if hold_reasons:
+            catalog_item["hold_reasons"] = hold_reasons
             held_for_review.append(catalog_item)
         else:
             catalog_items.append(catalog_item)

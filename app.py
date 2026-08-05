@@ -157,13 +157,17 @@ def render_result(result: dict, lang: str, key_prefix: str, default_store_name: 
         shopify_location=shopify_location,
     )
 
-    m1, m2, m3, m4, m5 = st.columns(5)
+    m1, m2, m3, m4, m5, m6 = st.columns(6)
     m1.metric(t(lang, "metric_ready"), len(catalog["catalog_items"]))
     available_count = sum(1 for i in catalog["catalog_items"] if i["active"])
     m2.metric(t(lang, "metric_available"), available_count)
     m3.metric(t(lang, "metric_unavailable"), len(catalog["catalog_items"]) - available_count)
     m4.metric(t(lang, "metric_held"), len(catalog["held_for_review"]))
-    m5.metric(t(lang, "metric_unmapped"), len(catalog["unmapped_items"]))
+    expired_count = sum(
+        1 for i in catalog["held_for_review"] if "expired" in i.get("hold_reasons", [])
+    )
+    m5.metric(t(lang, "metric_expired"), expired_count)
+    m6.metric(t(lang, "metric_unmapped"), len(catalog["unmapped_items"]))
 
     for w in catalog["warnings"]:
         st.warning(w)
@@ -183,7 +187,11 @@ def render_result(result: dict, lang: str, key_prefix: str, default_store_name: 
         st.markdown(t(lang, "held_back_markdown"))
         held_df = pd.DataFrame(catalog["held_for_review"])
         held_df["name"] = held_df[f"name_{catalog_lang}"]
-        cols = ["sku_id", "name", "quantity_available", "anomaly_reason"]
+        held_df["hold_reasons"] = held_df["hold_reasons"].apply(", ".join)
+        cols = [
+            "sku_id", "name", "quantity_available", "hold_reasons",
+            "anomaly_reason", "expiration_date",
+        ]
         st.dataframe(
             localize_columns(held_df[cols], lang),
             use_container_width=True,
