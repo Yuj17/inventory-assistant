@@ -102,6 +102,63 @@ def load_run(run_id: str) -> Optional[dict]:
     }
 
 
+def save_resolution(
+    run_id: str,
+    held_index: int,
+    decision: str,
+    resolved_by: str,
+    note: Optional[str] = None,
+) -> None:
+    """Records a human decision on a held-for-review item — who cleared or
+    rejected it, and when. This is the audit trail an enterprise buyer
+    would ask for: which anomaly-holds have authority behind them, not
+    just whether one was ever flagged. held_index is the item's position
+    in that run's held_for_review list, stable because it's deterministically
+    recomputed from the same saved ingest_result every time."""
+    run_dir = HISTORY_DIR / run_id
+    if not run_dir.exists():
+        raise ValueError(f"Unknown run_id: {run_id}")
+    resolutions_path = run_dir / "resolutions.json"
+    resolutions = json.loads(resolutions_path.read_text()) if resolutions_path.exists() else []
+    resolutions.append(
+        {
+            "held_index": held_index,
+            "decision": decision,
+            "resolved_by": resolved_by,
+            "note": note,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    resolutions_path.write_text(json.dumps(resolutions, indent=2, ensure_ascii=False))
+
+
+def list_resolutions(run_id: str) -> list[dict]:
+    """Newest-first resolution history for one run. Empty if none yet."""
+    resolutions_path = HISTORY_DIR / run_id / "resolutions.json"
+    if not resolutions_path.exists():
+        return []
+    resolutions = json.loads(resolutions_path.read_text())
+    return sorted(resolutions, key=lambda r: r["timestamp"], reverse=True)
+
+
+def list_all_resolutions() -> list[dict]:
+    """Every resolution across every run, newest first — the HQ-facing
+    view: who resolved what, when, across the whole chain, not just one
+    store's history."""
+    if not HISTORY_DIR.exists():
+        return []
+    all_resolutions = []
+    for resolutions_path in HISTORY_DIR.glob("*/resolutions.json"):
+        run_id = resolutions_path.parent.name
+        try:
+            resolutions = json.loads(resolutions_path.read_text())
+        except (json.JSONDecodeError, OSError):
+            continue
+        for r in resolutions:
+            all_resolutions.append({**r, "run_id": run_id})
+    return sorted(all_resolutions, key=lambda r: r["timestamp"], reverse=True)
+
+
 def format_run_label(meta: dict, lang: str = "en") -> str:
     ts = datetime.fromisoformat(meta["timestamp"]).strftime("%Y-%m-%d %H:%M")
     count_label = "items" if lang == "en" else "件"

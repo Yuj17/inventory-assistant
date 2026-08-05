@@ -14,7 +14,15 @@ import pandas as pd
 import streamlit as st
 
 from catalog_export import export_catalog, split_items_by_store
-from history import format_run_label, list_runs, load_run, save_run
+from history import (
+    format_run_label,
+    list_all_resolutions,
+    list_resolutions,
+    list_runs,
+    load_run,
+    save_resolution,
+    save_run,
+)
 from i18n import error_message, localize_columns, t
 from ingest import IngestError, decode_csv_bytes, ingest_csv, ingest_image
 
@@ -37,6 +45,22 @@ if past_runs:
         selected_meta = past_runs[options.index(choice) - 1]
 else:
     st.sidebar.caption(t(lang, "no_history_yet"))
+
+# --- Audit log: who resolved what held-back item, and when — the
+# enterprise-buyer question of "is there authority behind a cleared
+# anomaly" this project's README flags as a known gap without it. -------
+st.sidebar.divider()
+with st.sidebar.expander(t(lang, "audit_log_header")):
+    recent_resolutions = list_all_resolutions()[:20]
+    if not recent_resolutions:
+        st.caption(t(lang, "no_resolutions_yet"))
+    else:
+        for r in recent_resolutions:
+            decision_label = t(lang, f"decision_{r['decision']}")
+            st.caption(
+                f"{r['timestamp'][:16].replace('T', ' ')} — {decision_label} "
+                f"by {r['resolved_by']} ({r['run_id']})"
+            )
 
 # --- Cached ingestion (avoid re-calling the API on every widget rerun) -----
 # Streamlit reruns this whole script on every interaction (typing a store
@@ -62,11 +86,15 @@ def _cached_ingest_image(image_bytes: bytes, suffix: str) -> dict:
         os.remove(tmp_path)
 
 
-def render_result(result: dict, lang: str, key_prefix: str, default_store_name: str) -> None:
+def render_result(
+    result: dict, lang: str, key_prefix: str, default_store_name: str, run_id: str | None = None
+) -> None:
     """Renders the extraction tables + catalog export section (with the
     full-catalog / stock-update mode toggle) for one ingest result. key_prefix
     must be unique across everything rendered on the page this run, since
-    Streamlit widget keys collide otherwise."""
+    Streamlit widget keys collide otherwise. run_id, when given, enables
+    approve/reject resolution on held-for-review items — the persisted
+    audit trail of who cleared or rejected a flagged item, and when."""
     items = result.get("items", [])
     if not items:
         st.warning(t(lang, "no_items_warning"))
@@ -198,6 +226,42 @@ def render_result(result: dict, lang: str, key_prefix: str, default_store_name: 
             key=f"{key_prefix}_held_df",
         )
 
+    if catalog["held_for_review"] and run_id is not None:
+        st.markdown(f"**{t(lang, 'resolve_header')}**")
+        existing_resolutions = {r["held_index"]: r for r in list_resolutions(run_id)}
+        for idx, item in enumerate(catalog["held_for_review"]):
+            name = item.get(f"name_{catalog_lang}", item["sku_id"])
+            resolved = existing_resolutions.get(idx)
+            with st.expander(f"{item['sku_id']} — {name}"):
+                if resolved:
+                    decision_label = t(lang, f"decision_{resolved['decision']}")
+                    st.caption(
+                        f"{decision_label} — {resolved['resolved_by']}, "
+                        f"{resolved['timestamp'][:16].replace('T', ' ')}"
+                    )
+                    if resolved.get("note"):
+                        st.caption(resolved["note"])
+                else:
+                    resolver_name = st.text_input(
+                        t(lang, "resolved_by_label"), key=f"{key_prefix}_resolver_{idx}"
+                    )
+                    note = st.text_input(
+                        t(lang, "resolution_note_label"), key=f"{key_prefix}_note_{idx}"
+                    )
+                    rc1, rc2 = st.columns(2)
+                    if rc1.button(t(lang, "approve_button"), key=f"{key_prefix}_approve_{idx}"):
+                        if resolver_name.strip():
+                            save_resolution(run_id, idx, "approved", resolver_name.strip(), note or None)
+                            st.rerun()
+                        else:
+                            st.warning(t(lang, "resolver_name_required_warning"))
+                    if rc2.button(t(lang, "reject_button"), key=f"{key_prefix}_reject_{idx}"):
+                        if resolver_name.strip():
+                            save_resolution(run_id, idx, "rejected", resolver_name.strip(), note or None)
+                            st.rerun()
+                        else:
+                            st.warning(t(lang, "resolver_name_required_warning"))
+
     if catalog["unmapped_items"]:
         st.markdown(t(lang, "unmapped_markdown"))
         cols = ["raw_text", "item_name", "quantity", "unit"]
@@ -269,6 +333,7 @@ if selected_meta is not None:
         lang,
         key_prefix=selected_meta["run_id"],
         default_store_name=selected_meta["store_id"],
+        run_id=selected_meta["run_id"],
     )
 else:
     store_id_override = st.text_input(t(lang, "store_id_label"), value="", help=t(lang, "store_id_help"))
@@ -318,9 +383,13 @@ else:
 
             for store_id, store_result in per_store.items():
                 saved_flag = f"saved::{uploaded.name}::{uploaded.size}::{store_id}"
+                run_id_key = f"{saved_flag}::run_id"
                 if not st.session_state.get(saved_flag):
-                    save_run(source_type, uploaded.name, raw_bytes, store_result, store_id=store_id)
+                    run_id = save_run(source_type, uploaded.name, raw_bytes, store_result, store_id=store_id)
                     st.session_state[saved_flag] = True
+                    st.session_state[run_id_key] = run_id
+                else:
+                    run_id = st.session_state.get(run_id_key)
 
                 batch.append(
                     {
@@ -331,6 +400,7 @@ else:
                         "raw_bytes": raw_bytes,
                         "csv_text": csv_text,
                         "split": len(per_store) > 1,
+                        "run_id": run_id,
                     }
                 )
 
@@ -348,7 +418,11 @@ else:
             else:
                 st.image(entry["raw_bytes"], caption=t(lang, "photo_caption"), width=350)
             render_result(
-                entry["result"], lang, key_prefix="single", default_store_name=entry["store_id"]
+                entry["result"],
+                lang,
+                key_prefix="single",
+                default_store_name=entry["store_id"],
+                run_id=entry["run_id"],
             )
         else:
             total_items = sum(len(e["result"].get("items", [])) for e in batch)
@@ -378,6 +452,7 @@ else:
                         lang,
                         key_prefix=f"batch{i}",
                         default_store_name=entry["store_id"],
+                        run_id=entry["run_id"],
                     )
     else:
         st.info(t(lang, "start_prompt"))
