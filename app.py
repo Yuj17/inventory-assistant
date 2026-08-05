@@ -230,10 +230,17 @@ def render_result(
 
     if catalog["held_for_review"] and run_id is not None:
         st.markdown(f"**{t(lang, 'resolve_header')}**")
-        existing_resolutions = {r["held_index"]: r for r in list_resolutions(run_id)}
+        # Keyed by item_index (the item's stable position in the original
+        # ingest_result["items"]), NOT by position within held_for_review --
+        # that bucket's order can shift after a later action (e.g. "add to
+        # catalog" for a previously-unmapped item that turns out to also be
+        # anomalous), which would otherwise silently misattribute an old
+        # resolution to a different item. See build_catalog's docstring.
+        existing_resolutions = {r["item_index"]: r for r in list_resolutions(run_id)}
         for idx, item in enumerate(catalog["held_for_review"]):
+            item_index = item["item_index"]
             name = item.get(f"name_{catalog_lang}", item["sku_id"])
-            resolved = existing_resolutions.get(idx)
+            resolved = existing_resolutions.get(item_index)
             with st.expander(f"{item['sku_id']} — {name}"):
                 if resolved:
                     decision_label = t(lang, f"decision_{resolved['decision']}")
@@ -253,13 +260,13 @@ def render_result(
                     rc1, rc2 = st.columns(2)
                     if rc1.button(t(lang, "approve_button"), key=f"{key_prefix}_approve_{idx}"):
                         if resolver_name.strip():
-                            save_resolution(run_id, idx, "approved", resolver_name.strip(), note or None)
+                            save_resolution(run_id, item_index, "approved", resolver_name.strip(), note or None)
                             st.rerun()
                         else:
                             st.warning(t(lang, "resolver_name_required_warning"))
                     if rc2.button(t(lang, "reject_button"), key=f"{key_prefix}_reject_{idx}"):
                         if resolver_name.strip():
-                            save_resolution(run_id, idx, "rejected", resolver_name.strip(), note or None)
+                            save_resolution(run_id, item_index, "rejected", resolver_name.strip(), note or None)
                             st.rerun()
                         else:
                             st.warning(t(lang, "resolver_name_required_warning"))

@@ -351,13 +351,19 @@ def _splice_escalated_items(
     """Replace items[i] for each i in indices with the corresponding
     escalated re-extraction, matched back by position within the borderline
     subset (stable, since that subset is built from and fed to the
-    escalation call in the same fixed order). A re-extraction fed only the
-    borderline rows in isolation can lose store_id context the full sheet
-    had — carried forward from the original item when the escalated read
-    came back null."""
+    escalation call in the same fixed order — see _escalate_borderline_items'
+    numbered-row prompt, which explicitly asks for one item per row in the
+    same order). If the escalated count doesn't match the borderline count,
+    positional correspondence can no longer be trusted (the model merged,
+    split, or dropped a row) — rather than risk silently attaching one
+    row's data to a different row, every borderline item is left as its
+    original (pre-escalation) read in that case. A re-extraction fed only
+    the borderline rows in isolation can lose store_id context the full
+    sheet had — carried forward from the original item when the escalated
+    read came back null."""
+    if len(escalated_items) != len(indices):
+        return items
     for position, original_index in enumerate(indices):
-        if position >= len(escalated_items):
-            break
         replacement = escalated_items[position]
         if replacement.get("store_id") is None and items[original_index].get("store_id") is not None:
             replacement["store_id"] = items[original_index]["store_id"]
@@ -374,20 +380,29 @@ def _escalate_borderline_items(
     """Re-run just the borderline items (see _is_borderline) through a
     stronger model and splice the improved reads back in, so a large upload
     with a handful of genuinely ambiguous rows doesn't pay full
-    escalated-model rates on every unambiguous one too."""
+    escalated-model rates on every unambiguous one too. Rows are numbered
+    in the prompt and the model is told explicitly to preserve a strict
+    one-item-per-row correspondence — _splice_escalated_items relies on
+    that positional correspondence to know which item each escalated read
+    belongs to, and refuses to splice at all if the returned count doesn't
+    match (see its docstring)."""
     items = result.get("items", [])
     indices = _borderline_indices(items)
     if not indices:
         return result
 
-    borderline_rows = "\n".join(items[i]["raw_text"] for i in indices)
+    borderline_rows = "\n".join(f"[{position + 1}] {items[i]['raw_text']}" for position, i in enumerate(indices))
     user_content = [
         {
             "type": "text",
             "text": (
-                "A first pass flagged these rows as either unmatched or a possibly "
-                "anomalous count. Re-examine each one carefully and extract it fresh — "
-                "do not assume the first pass was right.\n\n```\n" + borderline_rows + "\n```"
+                f"A first pass flagged these {len(indices)} rows as either unmatched or a "
+                "possibly anomalous count. Re-examine each one carefully and extract it "
+                "fresh — do not assume the first pass was right. The rows below are "
+                f"numbered [1] through [{len(indices)}]; return exactly one item per row, "
+                "in that same order — never merge two numbered rows into a single item, "
+                "and never split one numbered row into more than one item.\n\n```\n"
+                + borderline_rows + "\n```"
             ),
         }
     ]

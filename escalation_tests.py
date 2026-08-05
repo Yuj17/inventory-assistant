@@ -79,17 +79,20 @@ def test_splice_escalated_items_keeps_escalated_store_id_when_present():
     assert result[0]["store_id"] == "Shibuya"
 
 
-def test_splice_escalated_items_ignores_extra_or_missing_escalated_entries():
+def test_splice_escalated_items_declines_to_splice_on_count_mismatch():
     items = [
         {"raw_text": "a", "anomaly": False, "matched_sku_id": None},
         {"raw_text": "b", "anomaly": False, "matched_sku_id": None},
     ]
-    # Escalated re-extraction returned fewer items than requested -- must not
-    # crash, and must leave the un-covered item as the (imperfect) original.
+    # Escalated re-extraction returned fewer items than requested -- a sign
+    # the model merged or dropped a row, so positional correspondence can no
+    # longer be trusted. Must not crash, and must not guess: every borderline
+    # item is left as its original (imperfect but not misattributed) read,
+    # not just the ones "covered" by the shorter list.
     escalated_items = [{"raw_text": "a", "anomaly": False, "matched_sku_id": "SKU-1", "store_id": None}]
     result = _splice_escalated_items(items, [0, 1], escalated_items)
-    assert result[0]["matched_sku_id"] == "SKU-1"
-    assert result[1]["matched_sku_id"] is None  # unchanged, no crash
+    assert result[0]["matched_sku_id"] is None  # NOT overwritten -- count mismatch, don't guess
+    assert result[1]["matched_sku_id"] is None
 
 
 TESTS: list[Callable[[], None]] = [
@@ -102,7 +105,7 @@ TESTS: list[Callable[[], None]] = [
     test_splice_escalated_items_replaces_by_position,
     test_splice_escalated_items_preserves_store_id_when_escalation_input_had_none,
     test_splice_escalated_items_keeps_escalated_store_id_when_present,
-    test_splice_escalated_items_ignores_extra_or_missing_escalated_entries,
+    test_splice_escalated_items_declines_to_splice_on_count_mismatch,
 ]
 
 

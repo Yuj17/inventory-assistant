@@ -112,6 +112,15 @@ def build_catalog(
     overselling and cancelled orders; selling stock that's already past its
     use-by date is worse. Flag it, don't ship it downstream.
 
+    Every item (in every bucket) carries item_index -- its position in the
+    original ingest_result["items"], not in whichever bucket it lands in.
+    held_for_review's bucket-position is NOT a safe identifier on its own:
+    a later action (e.g. onboarding a new SKU for a previously-unmapped
+    item) can change which items are held and in what order on a rebuild,
+    silently shifting bucket-positions. item_index is what stays stable
+    across rebuilds of the same underlying ingest_result, and is what the
+    resolution audit trail (history.py) keys against.
+
     Availability threshold: a catalog item's "active" status is
     quantity_available >= threshold, where threshold is (in priority order)
     override_threshold if given, else the SKU's own "low_stock_threshold"
@@ -154,6 +163,7 @@ def build_catalog(
         threshold = max(1, threshold)
 
         catalog_item = {
+            "item_index": item_index,
             "sku_id": sku["sku_id"],
             "name_en": sku["name_en"],
             "name_ja": sku["name_ja"],

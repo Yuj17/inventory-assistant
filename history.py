@@ -118,7 +118,7 @@ def update_result(run_id: str, ingest_result: dict) -> None:
 
 def save_resolution(
     run_id: str,
-    held_index: int,
+    item_index: int,
     decision: str,
     resolved_by: str,
     note: Optional[str] = None,
@@ -126,9 +126,13 @@ def save_resolution(
     """Records a human decision on a held-for-review item — who cleared or
     rejected it, and when. This is the audit trail an enterprise buyer
     would ask for: which anomaly-holds have authority behind them, not
-    just whether one was ever flagged. held_index is the item's position
-    in that run's held_for_review list, stable because it's deterministically
-    recomputed from the same saved ingest_result every time."""
+    just whether one was ever flagged. item_index is the item's position
+    in the run's original ingest_result["items"] (see catalog_export's
+    build_catalog docstring) — NOT its position within held_for_review,
+    which can shift: a later action (e.g. "add to catalog" for a
+    previously-unmapped item) can change which items are held and in
+    what order on a rebuild, so keying by bucket-position would silently
+    misattribute an old resolution to a different item after that."""
     run_dir = HISTORY_DIR / run_id
     if not run_dir.exists():
         raise ValueError(f"Unknown run_id: {run_id}")
@@ -136,7 +140,7 @@ def save_resolution(
     resolutions = json.loads(resolutions_path.read_text()) if resolutions_path.exists() else []
     resolutions.append(
         {
-            "held_index": held_index,
+            "item_index": item_index,
             "decision": decision,
             "resolved_by": resolved_by,
             "note": note,
