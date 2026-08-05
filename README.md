@@ -66,7 +66,7 @@ Each one-liner below is the whole story if you're skimming; click a "Details" li
 
 - **Two export modes**: full catalog (initial onboarding) or a lightweight daily stock/availability update (`catalog_export.py`, `export_mode="stock_update"`) — matching how these platforms are actually updated in practice: the catalog is set up once, then availability changes daily via a much smaller payload.
 
-- **Claude-assisted SKU catalog onboarding** ([`sku_import.py`](sku_import.py)): a retailer's own messy master list goes through the same "Claude cleans it up" philosophy as the core pipeline, with SKU IDs assigned deterministically in code (never by the model) to guarantee no collisions.
+- **Claude-assisted SKU catalog onboarding** ([`sku_import.py`](sku_import.py)): a retailer's own messy master list goes through the same "Claude cleans it up" philosophy as the core pipeline, with SKU IDs assigned deterministically in code (never by the model) to guarantee no collisions. Today this bulk, whole-catalog onboarding is a CLI step (`python sku_import.py <file>`) run once to bootstrap `sku_database.json` — the app's own UI only reuses this same logic for the single-item "Add to catalog" flow below, not for onboarding a retailer's entire catalog from scratch.
 
 - **JAN/barcode matching, a second and more reliable match key** ([`ingest.py`](ingest.py)): an exact JAN/barcode match overrides Claude's fuzzy name match whenever both are present, since at chain scale SKUs are barcode-driven, not name-driven.
 
