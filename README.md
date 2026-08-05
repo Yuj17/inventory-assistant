@@ -40,13 +40,6 @@ At Wolt, a recurring pattern with Japanese retailers — including large, establ
 - **Claude-assisted SKU catalog onboarding** ([`sku_import.py`](sku_import.py)): a retailer's own messy master list (inconsistent naming, no clean bilingual pairing) goes through the same "Claude cleans it up" philosophy as the core pipeline, with SKU IDs assigned deterministically in code (never by the model) to guarantee no collisions
 - **Demo UI**: Streamlit app tying the whole pipeline together end to end
 
-## Why this maps to the Applied AI Architect role
-
-- **Claude API + tool use in one project**: vision extraction, a custom tool (`lookup_sku`) for grounding against business data, structured outputs (`output_config.format`) for the final schema — the core primitives, used the way a production integration would use them
-- **Evaluation framework as a first-class artifact**, not an afterthought: known-input/expected-output fixtures, scored automatically, re-run against a code or prompt change to catch regressions (see `case_08` below for a real example of the eval catching genuine model non-determinism on a borderline case)
-- **Architecture thinking for enterprises without technical resources**: the entire premise is "how do you build for a customer who has no engineering team," which is the actual shape of the problem for a lot of Applied AI work
-- **Identifying common integration patterns**: the catalog-export adapter pattern (one internal schema, N platform-specific renderers) is exactly the kind of reusable pattern this role is asked to spot and generalize
-
 ## Eval results
 
 _Run via `python eval.py` (single model), `python compare_models.py` (side-by-side), or `python reproducibility_check.py` (repeat runs). Numbers below are from the most recent run — see `eval_results.json`, `model_comparison.json`, and `reproducibility_results.json` for full detail including per-item breakdowns._
