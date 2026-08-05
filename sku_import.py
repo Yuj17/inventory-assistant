@@ -45,6 +45,7 @@ IMPORT_SCHEMA = {
                         "retail_price_jpy": {"type": "number"},
                         "description_en": {"type": "string"},
                         "description_ja": {"type": "string"},
+                        "jan_code": {"type": ["string", "null"]},
                         "raw_source_row": {"type": "string"},
                         "fields_estimated": {
                             "type": "array",
@@ -56,7 +57,7 @@ IMPORT_SCHEMA = {
                         "name_en", "name_ja", "aliases", "category", "unit",
                         "typical_par", "low_stock_threshold", "unit_cost_jpy",
                         "retail_price_jpy", "description_en", "description_ja",
-                        "raw_source_row", "fields_estimated",
+                        "jan_code", "raw_source_row", "fields_estimated",
                     ],
                     "additionalProperties": False,
                 },
@@ -92,8 +93,13 @@ its own reorder point.
 plausible Japanese retail price for this product type, with unit_cost_jpy around 60-70% \
 of retail_price_jpy.
 8. description_en / description_ja: one short marketing-style sentence each.
-9. raw_source_row: echo back the original row text you were working from.
-10. fields_estimated: list which of the fields above you had to guess rather than read \
+9. jan_code: UNLIKE every other field above, do NOT estimate this one. Only fill it in if a \
+JAN code, barcode number, or UPC is literally present in the source row for this product \
+(a barcode/JAN/UPC column, or digits clearly labeled as such). A fabricated-but-real-looking \
+barcode is actively misleading in a way a guessed price isn't — if none is present, set it \
+to null, always.
+10. raw_source_row: echo back the original row text you were working from.
+11. fields_estimated: list which of the fields above you had to guess rather than read \
 directly from the source (e.g. ["retail_price_jpy", "typical_par"]). Empty list if the \
 source row gave you everything.
 

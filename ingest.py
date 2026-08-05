@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import anthropic
+import zxingcpp
 from dotenv import load_dotenv
 from PIL import Image
 from rapidfuzz import fuzz, process
@@ -207,6 +208,96 @@ LOOKUP_SKU_TOOL = {
     },
 }
 
+
+def build_jan_code_index(sku_db: list[dict]) -> dict[str, str]:
+    """Maps jan_code -> sku_id for every SKU that has one. Unlike the fuzzy
+    name index above, a JAN code is an exact identifier, not a string to
+    score — a plain dict lookup is correct and sufficient here."""
+    return {sku["jan_code"]: sku["sku_id"] for sku in sku_db if sku.get("jan_code")}
+
+
+def lookup_sku_by_jan_code(
+    jan_code: str,
+    sku_db: list[dict],
+    jan_index: dict[str, str] | None = None,
+) -> dict | None:
+    """Exact-match SKU lookup by JAN/barcode. Returns the full SKU record
+    (not a candidate-shaped dict with a match_score) since this is never
+    exposed to Claude as a tool — its callers just need the real record."""
+    index = jan_index if jan_index is not None else build_jan_code_index(sku_db)
+    sku_id = index.get(jan_code)
+    if sku_id is None:
+        return None
+    return next((sku for sku in sku_db if sku["sku_id"] == sku_id), None)
+
+
+def decode_barcodes(image_bytes: bytes) -> list[str]:
+    """Decode any EAN-13 (JAN code) barcodes present in an image, using
+    zxing-cpp — deterministic, local, zero API cost. Filtered to EAN-13
+    only: a shelf photo can plausibly contain an unrelated QR code (a
+    coupon, a POP ad), which should never be treated as a product
+    identifier. This is an enhancement, not a requirement — any decode
+    failure degrades to "no barcodes found" rather than raising, since a
+    corrupt or unusual image should still fall through to the normal
+    vision + fuzzy-match path."""
+    try:
+        image = Image.open(io.BytesIO(image_bytes))
+        results = zxingcpp.read_barcodes(image, formats=zxingcpp.BarcodeFormat.EAN13)
+        return [r.text for r in results if r.valid]
+    except Exception:
+        return []
+
+
+def _build_barcode_hint_content_block(
+    decoded_codes: list[str],
+    sku_db: list[dict],
+    jan_index: dict[str, str],
+) -> dict | None:
+    """If any decoded barcodes resolve to a known SKU, tell Claude what was
+    found so it can copy the value into the right line item's jan_code
+    rather than trying to OCR small barcode-adjacent digits itself."""
+    if not decoded_codes:
+        return None
+    lines = []
+    for code in decoded_codes:
+        sku = lookup_sku_by_jan_code(code, sku_db, jan_index)
+        if sku:
+            lines.append(f"{code} -> SKU {sku['sku_id']} ({sku['name_en']})")
+        else:
+            lines.append(f"{code} -> no matching SKU in the master data")
+    return {
+        "type": "text",
+        "text": (
+            "Barcode(s) detected in this image via local image processing:\n"
+            + "\n".join(lines)
+            + "\n\nIf a barcode belongs to a line item visible in the photo, set that "
+            "item's jan_code to the exact value shown above — do not try to read the "
+            "barcode digits yourself."
+        ),
+    }
+
+
+def _apply_jan_code_overrides(
+    result: dict,
+    sku_db: list[dict],
+    jan_index: dict[str, str],
+) -> dict:
+    """A JAN code is an exact identifier; if an item has one and it resolves
+    to a known SKU, that's more trustworthy than the fuzzy name match Claude
+    made via the lookup_sku tool, so it wins. v1 scope: override silently —
+    no separate mismatch-flagging field, since anomaly/anomaly_reason are
+    specifically about quantity looking like a data-entry error, not about
+    a barcode disagreeing with a name match."""
+    for item in result.get("items", []):
+        jan_code = item.get("jan_code")
+        if not jan_code:
+            continue
+        sku = lookup_sku_by_jan_code(jan_code, sku_db, jan_index)
+        if sku:
+            item["matched_sku_id"] = sku["sku_id"]
+    return result
+
+
 OUTPUT_SCHEMA = {
     "type": "json_schema",
     "schema": {
@@ -225,6 +316,7 @@ OUTPUT_SCHEMA = {
                         "anomaly": {"type": "boolean"},
                         "anomaly_reason": {"type": ["string", "null"]},
                         "store_id": {"type": ["string", "null"]},
+                        "jan_code": {"type": ["string", "null"]},
                     },
                     "required": [
                         "raw_text",
@@ -235,6 +327,7 @@ OUTPUT_SCHEMA = {
                         "anomaly",
                         "anomaly_reason",
                         "store_id",
+                        "jan_code",
                     ],
                     "additionalProperties": False,
                 },
@@ -267,6 +360,12 @@ covering all its stores instead of one sheet per store). If you find one, set st
 that store's identifier exactly as written for every item belonging to it. If the whole \
 input is clearly for a single store with no such identifier anywhere, set store_id to null \
 for every item — do not invent one.
+6. Check whether a JAN code / barcode number is available for a line item — a barcode/JAN/UPC \
+column in a CSV, digits printed near a barcode in a photo, or a value already resolved for \
+you in a "Barcode(s) detected" note earlier in this conversation (if present, prefer that \
+value exactly rather than trying to read barcode digits yourself). If one is available, set \
+jan_code to that value verbatim. Never invent a jan_code — if none is genuinely present, set \
+it to null.
 
 Return every line item you can identify, even ones you're unsure about."""
 
@@ -381,11 +480,12 @@ def _run_extraction(
     if text is None:
         raise MalformedResponseError("Claude did not return a text response. Try again.")
     try:
-        return json.loads(text)
+        parsed = json.loads(text)
     except json.JSONDecodeError as exc:
         raise MalformedResponseError(
             "Claude's response could not be parsed as JSON. This is unexpected — try again."
         ) from exc
+    return _apply_jan_code_overrides(parsed, sku_db, build_jan_code_index(sku_db))
 
 
 def ingest_csv(
@@ -436,6 +536,12 @@ def ingest_image(image_path: str, sku_db_path: Path = SKU_DB_PATH, model: str = 
             "text": "Here is a photo of a handwritten inventory count sheet. Extract every item.",
         },
     ]
+    decoded_codes = decode_barcodes(raw_bytes)
+    hint_block = _build_barcode_hint_content_block(
+        decoded_codes, sku_db, build_jan_code_index(sku_db)
+    )
+    if hint_block is not None:
+        user_content.append(hint_block)
     return _run_extraction(user_content, sku_db, model=model)
 
 

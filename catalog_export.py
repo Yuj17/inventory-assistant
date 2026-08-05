@@ -158,6 +158,7 @@ def build_catalog(
             "unit": sku["unit"],
             "price_jpy": sku["retail_price_jpy"],
             "currency": "JPY",
+            "jan_code": sku.get("jan_code"),
             "quantity_available": quantity,
             "low_stock_threshold": threshold,
             "active": quantity >= threshold,
@@ -193,6 +194,7 @@ def to_shopify_csv(catalog_items: list[dict], vendor: str = "Retailer", locale: 
         "Status",
         "Price",
         "SKU",
+        "Barcode",
         "Inventory quantity",
         "Published on online store",
     ]
@@ -217,6 +219,7 @@ def to_shopify_csv(catalog_items: list[dict], vendor: str = "Retailer", locale: 
                 "Status": "active" if item["active"] else "draft",
                 "Price": item["price_jpy"],
                 "SKU": item["sku_id"],
+                "Barcode": item.get("jan_code") or "",
                 "Inventory quantity": item["quantity_available"],
                 "Published on online store": "TRUE" if item["active"] else "FALSE",
             }
