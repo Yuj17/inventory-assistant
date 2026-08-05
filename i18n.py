@@ -6,9 +6,14 @@ STRINGS = {
     "en": {
         "page_title": "Inventory Ingestion Assistant",
         "intro_caption": (
-            "Upload a messy CSV export or a photo of a handwritten count sheet. "
+            "Upload your inventory CSV or a photo of a handwritten count sheet. "
             "No integration work required — Claude reads it, matches it against "
             "the SKU master, and flags anything that looks like a data error."
+        ),
+        "upload_help": (
+            "Any CSV column layout works — headers can be in English or Japanese, "
+            "abbreviated, or missing entirely. Photos can be typed or handwritten, "
+            "in English or Japanese, and don't need to be perfectly lit or level."
         ),
         "raw_input_expander": "Raw input",
         "photo_caption": "Uploaded count sheet",
@@ -113,9 +118,14 @@ STRINGS = {
     "ja": {
         "page_title": "在庫データ取り込みアシスタント",
         "intro_caption": (
-            "崩れたCSVエクスポート、または手書きの棚卸表の写真をアップロードしてください。"
+            "在庫のCSVファイル、または手書きの棚卸表の写真をアップロードしてください。"
             "システム連携は不要です — ClaudeがデータをSKUマスタと照合し、"
             "データ誤りの疑いがある項目を自動で検出します。"
+        ),
+        "upload_help": (
+            "CSVの列構成は自由です — 見出しは日本語でも英語でも、省略されていても、"
+            "なくても構いません。写真は印刷でも手書きでも、日本語・英語どちらでも、"
+            "多少の傾きや照明のムラがあっても問題ありません。"
         ),
         "raw_input_expander": "元データ",
         "photo_caption": "アップロードされた棚卸表",

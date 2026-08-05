@@ -377,6 +377,7 @@ else:
         t(lang, "upload_label_batch"),
         type=["csv", "png", "jpg", "jpeg", "webp"],
         accept_multiple_files=True,
+        help=t(lang, "upload_help"),
     )
 
     if uploaded_files:
