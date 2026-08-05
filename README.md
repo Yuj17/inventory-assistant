@@ -4,18 +4,18 @@
 
 ## The problem this is built from
 
-At Wolt, a recurring pattern with Japanese retailers — including large, established ones — was that inventory data quality was poor: inaccurate, out of date, sometimes still hand-counted on paper. The blocker to fixing it usually wasn't willingness, it was resources: these retailers don't have engineers on staff to build or maintain an SFTP/API integration, and most integration tooling assumes they do.
+A recurring pattern with Japanese retailers — including large, established ones — is that inventory data quality is poor: inaccurate, out of date, sometimes still hand-counted on paper. The blocker to fixing it usually isn't willingness, it's resources: these retailers don't have engineers on staff to build or maintain an SFTP/API integration, and most integration tooling assumes they do.
 
 **The reframe:** Claude can't fix bad data at the source. But it can remove the *requirement* for clean structured data or an engineering team to exist before a retailer can participate in a modern sales channel at all. If the input can be "a photo taken on a store manager's phone," the integration barrier mostly disappears.
 
 ## Architecture
 
 ```
- ┌──────────────┐    ┌────────────────────┐    ┌──────────────────┐    ┌────────────────────┐
- │  Input        │    │  Claude extraction  │    │  Structured JSON  │    │  Catalog export     │
- │  CSV or photo │──▶ │  vision + tool use   │──▶ │  + anomaly flags  │──▶ │  Shopify / DoorDash │
- │  EN or JA     │    │  vs. mock SKU DB     │    │  3-way safety gate│    │  EN + JA, per SKU   │
- └──────────────┘    └────────────────────┘    └──────────────────┘    └────────────────────┘
+ ┌──────────────┐    ┌───────────────────┐    ┌───────────────────┐    ┌────────────────────┐
+ │ Input        │    │ Claude extraction │    │ Structured JSON   │    │ Catalog export     │
+ │ CSV or photo │──▶ │ vision + tool use │──▶ │ + anomaly flags   │──▶ │ Shopify / DoorDash │
+ │ EN or JA     │    │ vs. mock SKU DB   │    │ 3-way safety gate │    │ EN + JA, per SKU   │
+ └──────────────┘    └───────────────────┘    └───────────────────┘    └────────────────────┘
 ```
 
 1. **Input** — a messy CSV (wrong headers, abbreviations, Shift-JIS encoding) or a photo of a handwritten count sheet, in English or Japanese
