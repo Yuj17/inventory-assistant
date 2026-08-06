@@ -130,6 +130,89 @@ def _submit_and_wait(requests: list[Request], poll_interval_seconds: float) -> d
     return results
 
 
+def _process_round_result(
+    result: object,
+    state: _ItemState,
+    was_final_round: bool,
+    sku_db: list[dict],
+    search_index,
+) -> tuple[str, _ItemState]:
+    """Applies one item's batch result for the round it was just submitted
+    in. Returns (destination, state), where destination is "tool", "final",
+    or "done" -- the caller routes state into the correspondingly-named
+    round dict. Mutates state.messages/.result/.error in place; never
+    raises (a bad response becomes state.error, not an exception), so a
+    problem with one item can never take down the rest of the batch."""
+    if result.type != "succeeded":
+        state.error = f"Batch request {result.type}"
+        return "done", state
+
+    response = result.message
+    state.messages.append({"role": "assistant", "content": response.content})
+
+    if response.stop_reason == "max_tokens":
+        state.error = (
+            "This input has too many items to process in one request "
+            "(the response was cut off)."
+        )
+        return "done", state
+
+    if was_final_round:
+        text = next((b.text for b in response.content if b.type == "text"), None)
+        if text is None:
+            state.error = "Claude did not return a text response."
+        else:
+            try:
+                state.result = json.loads(text)
+            except json.JSONDecodeError:
+                state.error = "Claude's response could not be parsed as JSON."
+        return "done", state
+
+    if response.stop_reason == "tool_use":
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use" and block.name == "lookup_sku":
+                candidates = lookup_sku_candidates(
+                    block.input["query"], sku_db, search_index=search_index
+                )
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": json.dumps(candidates),
+                    }
+                )
+        state.messages.append({"role": "user", "content": tool_results})
+        return "tool", state
+
+    state.messages.append(
+        {
+            "role": "user",
+            "content": "Now output the final structured inventory JSON for everything you found.",
+        }
+    )
+    return "final", state
+
+
+def _force_final_phase(tool_phase: dict[str, _ItemState]) -> dict[str, _ItemState]:
+    """Used past MAX_TOOL_ITERATIONS to move whatever's left in tool_phase
+    straight to a final, tool-less structured-output call -- better a
+    possibly-incomplete answer than a batch item stuck forever. Each of
+    these items' last message is a tool_result turn (role "user"), so the
+    final-answer instruction is appended as an extra content block on that
+    SAME turn rather than as a new message: two consecutive user-role
+    messages with no assistant turn between them would violate the
+    Messages API's strict role alternation."""
+    for state in tool_phase.values():
+        state.messages[-1]["content"] = state.messages[-1]["content"] + [
+            {
+                "type": "text",
+                "text": "Now output the final structured inventory JSON for everything you found.",
+            }
+        ]
+    return tool_phase
+
+
 def ingest_batch(
     inputs: list[BatchInput],
     sku_db_path: Path = SKU_DB_PATH,
@@ -142,7 +225,20 @@ def ingest_batch(
     everything downstream works identically whether the result came from
     a live call or a batch. An item that failed (bad input, batch error)
     gets {"error": "..."} instead of an "items" key.
+
+    Raises IngestError immediately (before submitting anything) if two
+    inputs share a custom_id -- results are matched back to inputs purely
+    by that ID, so a collision would otherwise silently overwrite one
+    item's state with another's and drop it from the output with no error.
     """
+    custom_ids = [item.custom_id for item in inputs]
+    if len(custom_ids) != len(set(custom_ids)):
+        duplicates = sorted({cid for cid in custom_ids if custom_ids.count(cid) > 1})
+        raise IngestError(
+            "Duplicate custom_id(s) in batch input: "
+            f"{', '.join(duplicates)}. Each item must have a unique custom_id."
+        )
+
     sku_db = json.loads(sku_db_path.read_text())["skus"]
     search_index = build_sku_search_index(sku_db)
     jan_index = build_jan_code_index(sku_db)
@@ -166,11 +262,9 @@ def ingest_batch(
     while tool_phase or final_phase:
         round_num += 1
         # Past the same iteration cap the live loop uses, stop asking for
-        # more tool rounds and force whatever's left straight to the final,
-        # tool-less structured-output call -- better a possibly-incomplete
-        # answer than a batch item stuck forever.
+        # more tool rounds and force whatever's left into the final round.
         if round_num > MAX_TOOL_ITERATIONS:
-            final_phase.update(tool_phase)
+            final_phase.update(_force_final_phase(tool_phase))
             tool_phase = {}
 
         requests = []
@@ -205,64 +299,37 @@ def ingest_batch(
 
         results = _submit_and_wait(requests, poll_interval_seconds)
 
+        # Everything submitted this round, keyed the same way results are --
+        # tool_phase and final_phase never share a custom_id, so merging is
+        # safe. Popped from as each result is matched, so whatever's left
+        # afterward is exactly what the batch never returned a result for.
+        submitted: dict[str, _ItemState] = {**tool_phase, **final_phase}
         next_tool_phase: dict[str, _ItemState] = {}
         next_final_phase: dict[str, _ItemState] = {}
         for cid, result in results.items():
-            state = tool_phase.get(cid) or final_phase.get(cid)
+            state = submitted.pop(cid, None)
+            if state is None:
+                # A result for a custom_id we never submitted this round --
+                # an Anthropic-side inconsistency, not one this code caused.
+                # Ignore it rather than crash the whole batch on it.
+                continue
             was_final_round = cid in final_phase
-
-            if result.type != "succeeded":
-                state.error = f"Batch request {result.type}"
-                done[cid] = state
-                continue
-
-            response = result.message
-            state.messages.append({"role": "assistant", "content": response.content})
-
-            if response.stop_reason == "max_tokens":
-                state.error = (
-                    "This input has too many items to process in one request "
-                    "(the response was cut off)."
-                )
-                done[cid] = state
-                continue
-
-            if was_final_round:
-                text = next((b.text for b in response.content if b.type == "text"), None)
-                if text is None:
-                    state.error = "Claude did not return a text response."
-                else:
-                    try:
-                        state.result = json.loads(text)
-                    except json.JSONDecodeError:
-                        state.error = "Claude's response could not be parsed as JSON."
-                done[cid] = state
-                continue
-
-            if response.stop_reason == "tool_use":
-                tool_results = []
-                for block in response.content:
-                    if block.type == "tool_use" and block.name == "lookup_sku":
-                        candidates = lookup_sku_candidates(
-                            block.input["query"], sku_db, search_index=search_index
-                        )
-                        tool_results.append(
-                            {
-                                "type": "tool_result",
-                                "tool_use_id": block.id,
-                                "content": json.dumps(candidates),
-                            }
-                        )
-                state.messages.append({"role": "user", "content": tool_results})
+            destination, state = _process_round_result(
+                result, state, was_final_round, sku_db, search_index
+            )
+            if destination == "tool":
                 next_tool_phase[cid] = state
-            else:
-                state.messages.append(
-                    {
-                        "role": "user",
-                        "content": "Now output the final structured inventory JSON for everything you found.",
-                    }
-                )
+            elif destination == "final":
                 next_final_phase[cid] = state
+            else:
+                done[cid] = state
+
+        # Anything still in `submitted` was sent but never came back with a
+        # result -- surface that explicitly instead of silently dropping it
+        # from the final output with no explanation.
+        for cid, state in submitted.items():
+            state.error = "No result returned for this item in the batch response."
+            done[cid] = state
 
         tool_phase = next_tool_phase
         final_phase = next_final_phase
