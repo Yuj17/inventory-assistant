@@ -198,11 +198,15 @@ def _force_final_phase(tool_phase: dict[str, _ItemState]) -> dict[str, _ItemStat
     """Used past MAX_TOOL_ITERATIONS to move whatever's left in tool_phase
     straight to a final, tool-less structured-output call -- better a
     possibly-incomplete answer than a batch item stuck forever. Each of
-    these items' last message is a tool_result turn (role "user"), so the
-    final-answer instruction is appended as an extra content block on that
-    SAME turn rather than as a new message: two consecutive user-role
-    messages with no assistant turn between them would violate the
-    Messages API's strict role alternation."""
+    these items' last message is a tool_result turn (role "user") with no
+    instruction attached; without one, the item would be submitted relying
+    solely on output_config's format constraint to produce a complete final
+    answer, with nothing telling the model it should stop and answer now.
+    Appended as an extra content block on that SAME turn, not a new
+    message: the Messages API requires tool_result blocks to come first in
+    a turn and any text to come after, within one turn -- not as a second,
+    separate user-role message with no assistant turn in between, which
+    would violate strict role alternation."""
     for state in tool_phase.values():
         state.messages[-1]["content"] = state.messages[-1]["content"] + [
             {
@@ -211,6 +215,56 @@ def _force_final_phase(tool_phase: dict[str, _ItemState]) -> dict[str, _ItemStat
             }
         ]
     return tool_phase
+
+
+def _reconcile_round(
+    tool_phase: dict[str, _ItemState],
+    final_phase: dict[str, _ItemState],
+    results: dict[str, object],
+    sku_db: list[dict],
+    search_index,
+) -> tuple[dict[str, _ItemState], dict[str, _ItemState], dict[str, _ItemState]]:
+    """Applies one round's batch results to whatever was just submitted
+    (tool_phase and final_phase never share a custom_id, so merging them
+    is safe). Returns (next_tool_phase, next_final_phase, newly_done) --
+    the caller merges newly_done into its running done dict.
+
+    Two things this guards against, since a submitted item and a result
+    are matched purely by custom_id with no other cross-check: a
+    custom_id that was submitted but is missing from the results (would
+    otherwise silently vanish from the batch's final output with no
+    explanation -- now finalized here as an explicit error instead), and
+    a custom_id present in the results that was never submitted this
+    round (an Anthropic-side inconsistency, not one this code caused --
+    ignored rather than left to crash on a lookup against state that
+    doesn't exist)."""
+    submitted: dict[str, _ItemState] = {**tool_phase, **final_phase}
+    next_tool_phase: dict[str, _ItemState] = {}
+    next_final_phase: dict[str, _ItemState] = {}
+    newly_done: dict[str, _ItemState] = {}
+
+    for cid, result in results.items():
+        state = submitted.pop(cid, None)
+        if state is None:
+            continue
+        was_final_round = cid in final_phase
+        destination, state = _process_round_result(
+            result, state, was_final_round, sku_db, search_index
+        )
+        if destination == "tool":
+            next_tool_phase[cid] = state
+        elif destination == "final":
+            next_final_phase[cid] = state
+        else:
+            newly_done[cid] = state
+
+    # Anything still in `submitted` was sent but never came back with a
+    # result.
+    for cid, state in submitted.items():
+        state.error = "No result returned for this item in the batch response."
+        newly_done[cid] = state
+
+    return next_tool_phase, next_final_phase, newly_done
 
 
 def ingest_batch(
@@ -299,38 +353,10 @@ def ingest_batch(
 
         results = _submit_and_wait(requests, poll_interval_seconds)
 
-        # Everything submitted this round, keyed the same way results are --
-        # tool_phase and final_phase never share a custom_id, so merging is
-        # safe. Popped from as each result is matched, so whatever's left
-        # afterward is exactly what the batch never returned a result for.
-        submitted: dict[str, _ItemState] = {**tool_phase, **final_phase}
-        next_tool_phase: dict[str, _ItemState] = {}
-        next_final_phase: dict[str, _ItemState] = {}
-        for cid, result in results.items():
-            state = submitted.pop(cid, None)
-            if state is None:
-                # A result for a custom_id we never submitted this round --
-                # an Anthropic-side inconsistency, not one this code caused.
-                # Ignore it rather than crash the whole batch on it.
-                continue
-            was_final_round = cid in final_phase
-            destination, state = _process_round_result(
-                result, state, was_final_round, sku_db, search_index
-            )
-            if destination == "tool":
-                next_tool_phase[cid] = state
-            elif destination == "final":
-                next_final_phase[cid] = state
-            else:
-                done[cid] = state
-
-        # Anything still in `submitted` was sent but never came back with a
-        # result -- surface that explicitly instead of silently dropping it
-        # from the final output with no explanation.
-        for cid, state in submitted.items():
-            state.error = "No result returned for this item in the batch response."
-            done[cid] = state
-
+        next_tool_phase, next_final_phase, newly_done = _reconcile_round(
+            tool_phase, final_phase, results, sku_db, search_index
+        )
+        done.update(newly_done)
         tool_phase = next_tool_phase
         final_phase = next_final_phase
 

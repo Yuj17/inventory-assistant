@@ -4,16 +4,25 @@ routing an invalid item straight to an error without ever submitting a
 batch, per-item result handling for one round (_process_round_result,
 using fake result objects so no real batch call is needed -- covering
 the tool_use/final-answer/error/max_tokens branches without a live
-API call), the MAX_TOOL_ITERATIONS cutoff's message-structure fix
-(_force_final_phase, a regression test for a real bug a review found:
-appending the final-answer instruction as a brand-new message would
-have violated the Messages API's role alternation), and duplicate
-custom_id rejection (a second real bug the same review found: a
-collision used to silently overwrite and drop an item with no error).
+API call), and three real bugs a review found and fixed:
+
+1. _force_final_phase -- an item forced past MAX_TOOL_ITERATIONS used
+   to be submitted with no completion instruction at all (its last
+   message was a bare tool_result turn, relying solely on
+   output_config's format constraint). Now the instruction is appended
+   as an extra content block on that same turn.
+2. ingest_batch's duplicate-custom_id check -- a collision used to
+   silently overwrite one item's state with another's and drop the
+   first from the output with no error.
+3. _reconcile_round -- the round loop used to trust the batch's
+   results to exactly match what was submitted, with no cross-check;
+   a missing result would silently vanish, and an unexpected
+   custom_id in the results would crash the whole run.
+
 What's still only verified against a real batch, not duplicated here,
-is the actual round-by-round loop and the Batch API's own behavior --
-see batch_verify.py. Run with `python tests/batch_ingest_tests.py`
-from the repo root.
+is the Batch API's own behavior (does it really return exactly what
+_reconcile_round assumes) -- see batch_verify.py. Run with
+`python tests/batch_ingest_tests.py` from the repo root.
 """
 
 import sys
@@ -29,6 +38,7 @@ from batch_ingest import (
     _build_initial_content,
     _force_final_phase,
     _process_round_result,
+    _reconcile_round,
     ingest_batch,
 )
 from ingest import (
@@ -179,11 +189,15 @@ def test_process_round_result_final_round_malformed_json_is_an_error():
 def test_force_final_phase_appends_to_existing_turn_not_a_new_message():
     # Regression test: an item forced out of tool_phase past
     # MAX_TOOL_ITERATIONS has a tool_result turn as its last message (role
-    # "user"). Appending the final-answer instruction as a brand-new user
-    # message would create two consecutive user turns with no assistant
-    # turn between them -- invalid under the Messages API's strict role
-    # alternation. It must be merged into the existing turn's content
-    # instead.
+    # "user"). The bug: no completion instruction was ever attached to it --
+    # the item was submitted relying solely on output_config's format
+    # constraint, with nothing telling the model to stop and answer now.
+    # The fix appends the instruction as an extra content block on that
+    # SAME turn (per the Messages API's documented ordering: tool_result
+    # blocks first, any text after, within one turn) rather than as a
+    # second, separate user-role message -- which would be a distinct
+    # problem of its own (no assistant turn between two user messages
+    # violates role alternation), not the bug that was actually present.
     tool_result_turn = {
         "role": "user",
         "content": [{"type": "tool_result", "tool_use_id": "tu_1", "content": "[]"}],
@@ -205,12 +219,86 @@ def test_ingest_batch_rejects_duplicate_custom_id_before_submitting_anything():
         BatchInput(custom_id="store-a", kind="csv", content=b"item,quantity,unit\ncola,1,bottle\n"),
         BatchInput(custom_id="store-a", kind="csv", content=b"item,quantity,unit\nchips,2,bag\n"),
     ]
+    # sku_db_path deliberately points nowhere: the duplicate check must be
+    # the very first thing that runs. If it were ever removed or moved
+    # after the sku_db read, this test should fail fast and locally
+    # (FileNotFoundError) rather than silently proceed all the way to a
+    # real network call to the Batch API -- a nonexistent path makes that
+    # the case either way, instead of relying on this test alone to catch
+    # a regression before it costs money.
+    bogus_sku_db_path = Path("/nonexistent/sku_database.json")
     try:
-        ingest_batch(inputs)
+        ingest_batch(inputs, sku_db_path=bogus_sku_db_path)
     except IngestError as exc:
         assert "store-a" in str(exc)
     else:
         raise AssertionError("expected IngestError for a duplicate custom_id")
+
+
+def _final_text_result(text):
+    response = _fake_response(content=[SimpleNamespace(type="text", text=text)], stop_reason="end_turn")
+    return _fake_result("succeeded", message=response)
+
+
+def test_reconcile_round_missing_result_becomes_an_explicit_error():
+    # Two items submitted this round (one tool_phase, one final_phase),
+    # but the batch only returns a result for one of them.
+    tool_state = _fresh_state()
+    final_state = _fresh_state()
+    tool_phase = {"store-a": tool_state}
+    final_phase = {"store-b": final_state}
+    results = {"store-b": _final_text_result('{"items": []}')}
+
+    next_tool, next_final, newly_done = _reconcile_round(
+        tool_phase, final_phase, results, SKU_DB, SEARCH_INDEX
+    )
+
+    assert next_tool == {}
+    assert next_final == {}
+    assert "store-b" in newly_done and newly_done["store-b"].error is None
+    assert "store-a" in newly_done
+    assert newly_done["store-a"].error == "No result returned for this item in the batch response."
+
+
+def test_reconcile_round_ignores_an_unexpected_custom_id_in_results():
+    # The batch returns a result for a custom_id that was never submitted
+    # this round -- must not crash, must not appear anywhere in the output.
+    state = _fresh_state()
+    final_phase = {"store-a": state}
+    results = {
+        "store-a": _final_text_result('{"items": []}'),
+        "store-unexpected": _final_text_result('{"items": []}'),
+    }
+
+    next_tool, next_final, newly_done = _reconcile_round(
+        {}, final_phase, results, SKU_DB, SEARCH_INDEX
+    )
+
+    all_cids = set(next_tool) | set(next_final) | set(newly_done)
+    assert "store-unexpected" not in all_cids
+    assert newly_done["store-a"].error is None
+
+
+def test_reconcile_round_routes_tool_and_final_items_correctly_together():
+    tool_block = SimpleNamespace(type="tool_use", name="lookup_sku", input={"query": "cola"}, id="tu_1")
+    tool_response = _fake_response(content=[tool_block], stop_reason="tool_use")
+    final_response = _fake_response(
+        content=[SimpleNamespace(type="text", text='{"items": []}')], stop_reason="end_turn"
+    )
+    tool_phase = {"store-a": _fresh_state()}
+    final_phase = {"store-b": _fresh_state()}
+    results = {
+        "store-a": _fake_result("succeeded", message=tool_response),
+        "store-b": _fake_result("succeeded", message=final_response),
+    }
+
+    next_tool, next_final, newly_done = _reconcile_round(
+        tool_phase, final_phase, results, SKU_DB, SEARCH_INDEX
+    )
+
+    assert "store-a" in next_tool
+    assert "store-b" in newly_done
+    assert next_final == {}
 
 
 TESTS: list[Callable[[], None]] = [
@@ -227,6 +315,9 @@ TESTS: list[Callable[[], None]] = [
     test_process_round_result_final_round_malformed_json_is_an_error,
     test_force_final_phase_appends_to_existing_turn_not_a_new_message,
     test_ingest_batch_rejects_duplicate_custom_id_before_submitting_anything,
+    test_reconcile_round_missing_result_becomes_an_explicit_error,
+    test_reconcile_round_ignores_an_unexpected_custom_id_in_results,
+    test_reconcile_round_routes_tool_and_final_items_correctly_together,
 ]
 
 
